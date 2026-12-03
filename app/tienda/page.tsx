@@ -22,7 +22,7 @@ export default async function Tienda({ searchParams }: { searchParams: Promise<{
   }
 
   const Comprar = ({ p }: { p: Producto }) => {
-    if (!user) return <Link className="btn" href="/login?next=/tienda">Entrá para comprar</Link>
+    if (!user) return <Link className="btn sec" href="/login?next=/tienda">Entrá para comprar</Link>
     if (p.tipo === 'pack' && p.unidades.every((u) => tengo.has(u))) return <span className="ok">Ya lo tenés</span>
     return (
       <form action="/api/checkout" method="post">
@@ -55,13 +55,17 @@ export default async function Tienda({ searchParams }: { searchParams: Promise<{
       )}
 
       <h2>Packs por unidad</h2>
-      <div className="grid">
-        {[...packs].sort((a, b) => Number(marcadas.includes(b.unidades[0])) - Number(marcadas.includes(a.unidades[0]))).map((p) => (
-          <div key={p.id} className={'card' + (marcadas.includes(p.unidades[0]) ? ' destacado' : '')}>
-            <h3>{p.nombre}</h3>
-            {marcadas.includes(p.unidades[0]) && <p className="chip">Recomendado por tu diagnóstico</p>}
-            <p className="precio">{pesos(p.precio_ars)}</p>
-            <Comprar p={p} />
+      <p className="nota">Teoría, ejercicios resueltos paso a paso y práctica con respuestas. {marcadas.length > 0 && 'Resaltamos los que te recomienda tu diagnóstico.'}</p>
+      <div className="lista-packs">
+        {(['M', 'F'] as const).map((area) => (
+          <div key={area}>
+            <h3>{area === 'M' ? 'Matemática' : 'Física'}</h3>
+            {packs.filter((p) => p.unidades[0].startsWith(area)).map((p) => (
+              <div key={p.id} className={'fila-pack' + (marcadas.includes(p.unidades[0]) ? ' reco' : '')}>
+                <span className="nombre">{p.nombre.replace(/^Pack /, '')}</span>
+                <span className="acciones"><span className="monto">{pesos(p.precio_ars)}</span><Comprar p={p} /></span>
+              </div>
+            ))}
           </div>
         ))}
       </div>

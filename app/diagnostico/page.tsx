@@ -87,20 +87,22 @@ export default function Diagnostico() {
     <main>
       <h1>Test diagnóstico</h1>
       <p>{preguntas.length} preguntas de matemática y física, unos 15 minutos. Tené a mano papel y lápiz, sin calculadora. Si no sabés una, dejala en blanco: así el resultado es más útil.</p>
-      <p style={{ position: 'sticky', top: 0, background: 'var(--fondo)', padding: '6px 0', fontWeight: 600 }}>
-        ⏱ {reloj} · {Object.keys(resp).length}/{preguntas.length} respondidas
-      </p>
+      <div className="progreso" role="status">
+        <span>{Object.keys(resp).length} de {preguntas.length}</span>
+        <div className="barra" aria-hidden="true"><span style={{ width: `${(Object.keys(resp).length / preguntas.length) * 100}%` }} /></div>
+        <span>{reloj}</span>
+      </div>
       <form onSubmit={terminar}>
         {preguntas.map((p, i) => (
-          <div key={p.id} className="card">
-            <p><b>{i + 1}.</b> {p.enunciado} <span className="chip">{p.unidad}</span></p>
+          <fieldset key={p.id} className="pregunta" style={{ minWidth: 0 }}>
+            <legend className="enunciado" style={{ padding: 0 }}><span className="num">{i + 1}.</span>{p.enunciado}</legend>
             {p.opciones.map((o, j) => (
-              <label key={j} style={{ display: 'block', fontWeight: 400 }}>
-                <input type="radio" name={p.id} style={{ width: 'auto', marginRight: 8 }} checked={resp[p.id] === j} onChange={() => setResp({ ...resp, [p.id]: j })} />
+              <label key={j} className="opcion">
+                <input type="radio" name={p.id} checked={resp[p.id] === j} onChange={() => setResp({ ...resp, [p.id]: j })} />
                 {o}
               </label>
             ))}
-          </div>
+          </fieldset>
         ))}
         <div className="card">
           <p>Opcional: dejanos tu contacto y una profe te escribe con recomendaciones.</p>
@@ -109,7 +111,7 @@ export default function Diagnostico() {
           <label>WhatsApp</label>
           <input value={contacto.whatsapp} onChange={(e) => setContacto({ ...contacto, whatsapp: e.target.value })} />
         </div>
-        <button>Ver mi resultado</button>
+        <button className="btn grande">Ver mi resultado</button>
       </form>
     </main>
   )

@@ -1,4 +1,4 @@
-# Academia Pérez — plataforma de ingreso (Matemática y Física)
+# Academia Parábola — plataforma de ingreso (Matemática y Física)
 
 Next.js 15 + Supabase + Mercado Pago. Incluye:
 

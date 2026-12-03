@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Academia Parábola">
+  <circle cx="32" cy="32" r="30" fill="#2F5D3A"/>
+  <path d="M14 51 L50 51" stroke="#FFF7EC" stroke-width="2" stroke-linecap="round" opacity="0.55"/>
+  <path d="M12 48 Q31 2 52 47" fill="none" stroke="#FFF7EC" stroke-width="4.5" stroke-linecap="round"/>
+  <circle cx="31.5" cy="25" r="5.5" fill="#F2B544"/>
+</svg>

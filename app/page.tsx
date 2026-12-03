@@ -1,11 +1,6 @@
 import Link from 'next/link'
+import HeroParabola from '@/components/HeroParabola'
 import { MARCA } from '@/lib/marca'
-
-const PASOS = [
-  ['Hacé el diagnóstico gratis', '24 preguntas, unos 15 minutos. Ves qué unidades tenés firmes y cuáles no, con la explicación de cada error.'],
-  ['Estudiá solo lo que te falta', 'Recibís un plan semana a semana hasta tu examen y comprás los packs de las unidades flojas, no un curso entero.'],
-  ['Una profe corrige tu trabajo', 'Subís tus simulacros resueltos (foto o PDF) y una profesora te devuelve por escrito dónde fallaste y qué repasar.'],
-]
 
 const FAQ = [
   ['¿Para qué ingreso sirve?', 'Está pensado para el ingreso a la UNS y a la UTN Bahía Blanca: matemática (números, álgebra, ecuaciones, funciones, logaritmos, trigonometría y geometría) y física (cinemática, dinámica, energía, hidrostática, calor, electricidad y óptica). Si tu carrera no tiene física, usás solo matemática.'],
@@ -17,66 +12,75 @@ const FAQ = [
 ]
 
 export default function Home() {
-  const wa = MARCA.whatsapp && `https://wa.me/${MARCA.whatsapp}?text=${encodeURIComponent('Hola, quiero consultar por el ingreso')}`
   return (
-    <main>
-      <section className="hero">
-        <h1>Llegá al ingreso sabiendo qué estudiar</h1>
-        <p className="lead">{MARCA.bajada}. Diagnóstico gratis, material completo y profesoras que corrigen tu trabajo.</p>
-        <Link className="btn grande" href="/diagnostico">Hacer el diagnóstico gratis</Link>
-        <p className="nota">Sin registrarte · 15 minutos · resultado al instante</p>
+    <>
+      <section className="hero cuadricula">
+        <div className="hero-in">
+          <div>
+            <h1>Llegá al ingreso sabiendo qué estudiar</h1>
+            <p className="lead">{MARCA.bajada}, con profesoras que corrigen tu trabajo. Empezá por un diagnóstico gratis y estudiá solo lo que te falta.</p>
+            <Link className="btn grande" href="/diagnostico">Hacer el diagnóstico gratis</Link>
+            <p className="nota">Sin registrarte, en 15 minutos y con el resultado al instante.</p>
+          </div>
+          <HeroParabola />
+        </div>
       </section>
 
-      <section>
+      <div className="seccion prosa">
         <h2>El problema no es estudiar poco</h2>
         <p>
-          La mayoría de los que no aprueban el ingreso estudiaron. Repasaron lo que ya sabían, se trabaron con los mismos errores
-          de siempre (signos, fracciones, despejes) y nadie les marcó dónde estaba la falla. Mirar videos o pedirle la respuesta a una
-          app no lo resuelve: necesitás saber qué te falta y que alguien corrija cómo lo resolvés.
+          La mayoría de los que no aprueban el ingreso estudiaron. Repasaron lo que ya sabían, se trabaron con los mismos errores de
+          siempre (signos, fracciones, despejes) y nadie les marcó dónde estaba la falla. Mirar videos o pedirle la respuesta a una app
+          no lo resuelve: necesitás saber qué te falta y que alguien corrija cómo lo resolvés.
         </p>
-      </section>
+      </div>
 
-      <section>
+      <div className="seccion">
         <h2>Cómo funciona</h2>
-        <div className="grid">
-          {PASOS.map(([t, d], i) => (
-            <div key={t} className="card"><p className="num">{i + 1}</p><h3>{t}</h3><p>{d}</p></div>
-          ))}
-        </div>
-      </section>
+        <ol className="pasos">
+          <li><h3>Hacés el diagnóstico</h3><p>24 preguntas de matemática y física. Ves qué unidades tenés firmes y cuáles no, con la explicación de cada error.</p></li>
+          <li><h3>Seguís tu plan</h3><p>Un plan semana a semana hasta tu examen, con material completo de las unidades que te cuestan.</p></li>
+          <li><h3>Una profe te corrige</h3><p>Subís tus simulacros resueltos y te devuelve por escrito dónde fallaste y qué repasar.</p></li>
+        </ol>
+      </div>
 
-      <section>
+      <div className="seccion">
         <h2>Empezá con poco y sumá lo que necesites</h2>
-        <div className="grid">
-          <div className="card"><h3>Diagnóstico</h3><p className="precio">Gratis</p><p>Resultado por unidad, explicación de cada error y plan de estudio.</p></div>
-          <div className="card"><h3>Packs por unidad</h3><p>Teoría clara, ejercicios resueltos paso a paso y práctica con respuestas. Comprás solo las unidades que te faltan.</p></div>
-          <div className="card"><h3>Simulacros y corrección</h3><p>Simulacros con formato de examen. Si querés, una profe corrige el tuyo y te devuelve qué repasar.</p></div>
-          <div className="card destacado"><h3>Programa completo · 10 semanas</h3><p>Todo el material, corrección semanal, clase grupal en vivo y simulacros. Lo que ya pagaste se descuenta.</p></div>
-        </div>
-        <p><Link href="/tienda">Ver precios</Link></p>
-      </section>
+        <p className="prosa">Cada escalón se puede comprar suelto. Si después pasás al programa completo, lo que pagaste se descuenta.</p>
+        <ol className="escalera">
+          <li><h3>Diagnóstico</h3><span className="valor">Gratis</span><p>Resultado por unidad, explicación de cada error y plan de estudio.</p></li>
+          <li><h3>Packs por unidad</h3><span className="valor">Desde un pack</span><p>Teoría clara, ejercicios resueltos paso a paso y práctica con respuestas.</p></li>
+          <li><h3>Simulacros y corrección</h3><span className="valor">Formato examen</span><p>Rendí con tiempo y, si querés, una profe corrige tu simulacro.</p></li>
+          <li><h3>Programa completo de 10 semanas</h3><span className="valor">Todo incluido</span><p>Material, corrección semanal, clase grupal en vivo y simulacros.</p></li>
+        </ol>
+        <p style={{ marginTop: 16 }}><Link href="/tienda">Ver precios</Link></p>
+      </div>
 
-      <section className="card">
+      <div className="seccion prosa">
         <h2>Quiénes corrigen</h2>
         <p>
           Profesoras de matemática y de física con experiencia en secundaria y en preparación para el ingreso. Arman el material,
-          corrigen las entregas y dan las clases en vivo. Cada devolución es personal: qué hiciste bien, dónde está el error y qué ejercicios hacer.
+          corrigen las entregas y dan las clases en vivo. Cada devolución es personal: qué hiciste bien, dónde está el error y qué
+          ejercicios hacer después.
         </p>
-      </section>
+      </div>
 
-      <section>
+      <div className="seccion faq">
         <h2>Preguntas frecuentes</h2>
         {FAQ.map(([p, r]) => (
-          <details key={p} className="card"><summary><b>{p}</b></summary><p>{r}</p></details>
+          <details key={p}><summary>{p}</summary><p>{r}</p></details>
         ))}
-      </section>
+      </div>
 
-      <section className="hero">
-        <h2>¿Cuánto te falta para el ingreso?</h2>
-        <p>Averigualo en 15 minutos, gratis.</p>
-        <Link className="btn grande" href="/diagnostico">Empezar el diagnóstico</Link>
-        {wa && <p><a href={wa}>O escribinos por WhatsApp</a></p>}
+      <section className="pizarron">
+        <div className="pizarron-in">
+          <div>
+            <h2>¿Cuánto te falta para el ingreso?</h2>
+            <p>Averigualo en 15 minutos, gratis.</p>
+          </div>
+          <Link className="btn grande" href="/diagnostico">Empezar el diagnóstico</Link>
+        </div>
       </section>
-    </main>
+    </>
   )
 }
