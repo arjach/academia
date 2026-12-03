@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
 import PlanTabla from '@/components/PlanTabla'
 import { armarPlan, semanasHasta, type Resultado } from '@/lib/plan'
+import { fechaCorta } from '@/lib/fecha'
 import { usuario, saldoAcumulado } from '@/lib/supabase/server'
 import { UNIDADES, pesos } from '@/lib/unidades'
 
@@ -22,13 +23,15 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
   const { s, user, perfil } = await usuario()
   if (!user) redirect('/login')
 
-  const [{ data: acc }, { data: entregas }, { data: clases }, { data: diag }, { data: puede }, saldo] = await Promise.all([
+  const [{ data: acc }, { data: entregas }, { data: clases }, { data: diag }, { data: puede }, saldo, { data: tutorias }, { data: proxTurno }] = await Promise.all([
     s.from('accesos').select('unidad').eq('user_id', user.id),
     s.from('entregas').select('*, correcciones(*)').eq('user_id', user.id).order('created_at', { ascending: false }),
     s.from('clases').select('*').gte('fecha', new Date(Date.now() - 864e5 * 14).toISOString()).order('fecha'),
     s.from('diagnosticos').select('resultado, created_at').eq('user_id', user.id).order('created_at', { ascending: false }).limit(1).maybeSingle(),
     s.rpc('puede_entregar', { uid: user.id }),
     saldoAcumulado(user.id),
+    s.rpc('tutorias_disponibles', { uid: user.id }),
+    s.from('turnos').select('inicio').eq('alumno_id', user.id).gt('inicio', new Date().toISOString()).order('inicio').limit(1).maybeSingle(),
   ])
   const unidades = (acc ?? []).map((a) => a.unidad).sort()
 
@@ -83,6 +86,15 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
         <p>Hacé el <Link href="/diagnostico">diagnóstico</Link> y tu plan se arma solo según lo que te falta.</p>
       )}
 
+      <h2>Clases individuales</h2>
+      <div className="card" style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', justifyContent: 'space-between' }}>
+        <p style={{ margin: 0 }}>
+          {proxTurno ? <>Tu próxima clase: <b>{fechaCorta(proxTurno.inicio)}</b>.</> : 'Una hora en vivo con una profe, solo para vos.'}
+          {Number(tutorias ?? 0) > 0 && <> Tenés {Number(tutorias)} para reservar.</>}
+        </p>
+        <Link className="btn sec" href="/clases">{Number(tutorias ?? 0) > 0 ? 'Reservar turno' : 'Ver clases individuales'}</Link>
+      </div>
+
       <h2>Mis entregas</h2>
       {puede ? <Link className="btn" href="/entregas/nueva">Subir una entrega</Link> : <p>Para mandar entregas a corregir necesitás el programa o una <Link href="/tienda">corrección</Link>.</p>}
       {(entregas ?? []).map((e) => (
@@ -96,12 +108,12 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
 
       {!!clases?.length && (
         <>
-          <h2>Clases en vivo</h2>
+          <h2>Clases grupales en vivo</h2>
           <table>
             <tbody>
               {clases.map((c) => (
                 <tr key={c.id}>
-                  <td>{new Date(c.fecha).toLocaleString('es-AR', { dateStyle: 'medium', timeStyle: 'short' })}</td>
+                  <td>{fechaCorta(c.fecha)}</td>
                   <td>{c.titulo}</td>
                   <td>{c.grabacion ? <a href={c.grabacion}>Grabación</a> : c.link ? <a href={c.link}>Entrar</a> : ''}</td>
                 </tr>

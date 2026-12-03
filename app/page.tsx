@@ -4,7 +4,7 @@ import { MARCA } from '@/lib/marca'
 
 const FAQ = [
   ['¿Para qué ingreso sirve?', 'Está pensado para el ingreso a la UNS y a la UTN Bahía Blanca: matemática (números, álgebra, ecuaciones, funciones, logaritmos, trigonometría y geometría) y física (cinemática, dinámica, energía, hidrostática, calor, electricidad y óptica). Si tu carrera no tiene física, usás solo matemática.'],
-  ['¿Las clases son en vivo?', 'Casi todo es a tu ritmo: material, ejercicios y correcciones. En el programa completo hay además una clase grupal en vivo por semana, que queda grabada.'],
+  ['¿Las clases son en vivo?', 'Las dos cosas. El material, los ejercicios y las correcciones son a tu ritmo. En el programa completo hay una clase grupal en vivo por semana, que queda grabada. Y si querés atención solo para vos, podés reservar clases individuales de una hora con una profe, en el día y horario que te quede cómodo.'],
   ['¿Quién corrige?', 'Profesoras de matemática y física. No es una corrección automática: leen tu resolución y te dicen qué hacer distinto.'],
   ['¿Y si ya compré packs y después quiero el programa?', 'Todo lo que pagaste se descuenta del programa completo. Nada se pierde.'],
   ['¿Cómo pago?', 'Con Mercado Pago: tarjeta, débito, dinero en cuenta o efectivo. El acceso se habilita apenas se acredita el pago.'],
@@ -50,7 +50,7 @@ export default function Home() {
         <ol className="escalera">
           <li><h3>Diagnóstico</h3><span className="valor">Gratis</span><p>Resultado por unidad, explicación de cada error y plan de estudio.</p></li>
           <li><h3>Packs por unidad</h3><span className="valor">Desde un pack</span><p>Teoría clara, ejercicios resueltos paso a paso y práctica con respuestas.</p></li>
-          <li><h3>Simulacros y corrección</h3><span className="valor">Formato examen</span><p>Rendí con tiempo y, si querés, una profe corrige tu simulacro.</p></li>
+          <li><h3>Simulacros, corrección y clases individuales</h3><span className="valor">Cuando lo necesites</span><p>Rendí con tiempo y una profe corrige tu simulacro, o reservá una hora en vivo solo para vos.</p></li>
           <li><h3>Programa completo de 10 semanas</h3><span className="valor">Todo incluido</span><p>Material, corrección semanal, clase grupal en vivo y simulacros.</p></li>
         </ol>
         <p style={{ marginTop: 16 }}><Link href="/tienda">Ver precios</Link></p>

@@ -171,5 +171,7 @@ insert into productos (id, nombre, descripcion, tipo, unidades, precio_ars, prec
   ('programa', 'Programa completo de ingreso (10 semanas)', 'Todo el material, plan, corrección semanal, clase grupal en vivo y simulacros. Lo que ya pagaste se descuenta.', 'programa',
    '{M1,M2,M3,M4,M5,M6,M7,M8,F1,F2,F3,F4,F5,F6,F7,F8,SIM}', 60000, 50, 1);
 
+-- Después de este archivo, ejecutar también los de supabase/migraciones/ en orden.
+
 -- Para hacer profe o admin a alguien (después de que se registre):
 -- update profiles set rol = 'admin' where id = (select id from auth.users where email = 'tu@mail.com');

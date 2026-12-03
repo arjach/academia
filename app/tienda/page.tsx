@@ -70,7 +70,7 @@ export default async function Tienda({ searchParams }: { searchParams: Promise<{
         ))}
       </div>
 
-      <h2>Simulacros y corrección</h2>
+      <h2 id="clases">Simulacros, correcciones y clases individuales</h2>
       <div className="grid">
         {otros.map((p) => (
           <div key={p.id} className="card">

@@ -7,12 +7,13 @@ Next.js 15 + Supabase + Mercado Pago. Incluye:
 - `/panel`: plan de estudio automático (según el diagnóstico y la fecha del examen), material comprado, último diagnóstico, entregas con devolución y clases en vivo.
 - `/material/[unidad]`: unidad en Markdown con fórmulas LaTeX, solo con acceso.
 - `/entregas/nueva`: el alumno sube foto o PDF (con el programa o una corrección comprada).
-- `/profe`: cola de entregas pendientes y formulario de devolución.
+- `/clases`: clases individuales en vivo. El alumno compra una clase, elige un turno libre y el tema; le llega un mail con el link. Puede cancelar hasta 24 h antes.
+- `/profe`: publicar turnos de clases individuales (con repetición semanal y link de Meet), ver quién reservó, y cola de entregas para corregir.
 - `/admin`: ingresos, embudo, minutos de corrección por profe, precios y clases.
 
 ## Puesta en marcha
 
-1. **Supabase:** crear proyecto, ir a SQL Editor y ejecutar `supabase/schema.sql`. En Authentication > URL Configuration, poner como Site URL la del sitio y agregar `https://www.academiaparabola.com.ar/auth/callback` a Redirect URLs.
+1. **Supabase:** crear proyecto, ir a SQL Editor y ejecutar `supabase/schema.sql` y después cada archivo de `supabase/migraciones/` en orden. En Authentication > URL Configuration, poner como Site URL la del sitio y agregar `https://www.academiaparabola.com.ar/auth/callback` a Redirect URLs.
 2. **Mercado Pago:** en Tus integraciones, crear una aplicación (Checkout Pro). Copiar el Access Token (primero el de prueba). En Webhooks, configurar `https://www.academiaparabola.com.ar/api/webhooks/mp`, evento **Pagos**, y copiar la clave secreta.
 3. **Vercel:** importar el repo y cargar las variables de `.env.example`. Dominio: `www.academiaparabola.com.ar` (el dominio sin www redirige ahí). En nic.ar, el dominio está delegado a `ns1.vercel-dns.com` y `ns2.vercel-dns.com`.
 4. **Roles:** registrarse en el sitio y luego, en SQL Editor:

@@ -3,6 +3,7 @@ import { revalidatePath } from 'next/cache'
 import { usuario } from '@/lib/supabase/server'
 import { pesos } from '@/lib/unidades'
 import { cotizacion, aPesos } from '@/lib/precios'
+import { fechaCorta, soloFecha, desdeFormulario } from '@/lib/fecha'
 
 async function esAdmin() {
   const u = await usuario()
@@ -27,7 +28,7 @@ async function nuevaClase(form: FormData) {
   if (!s) return
   await s.from('clases').insert({
     titulo: String(form.get('titulo')),
-    fecha: new Date(String(form.get('fecha')) + '-03:00').toISOString(),
+    fecha: desdeFormulario(String(form.get('fecha')).slice(0, 10), String(form.get('fecha')).slice(11, 16)),
     link: String(form.get('link') ?? '') || null,
   })
   revalidatePath('/admin')
@@ -96,7 +97,7 @@ export default async function Admin() {
         </tbody>
       </table>
 
-      <h2>Clases en vivo</h2>
+      <h2>Clases grupales en vivo</h2>
       <form action={nuevaClase} className="card">
         <div className="grid">
           <div><label>Título</label><input name="titulo" required placeholder="Repaso M4 — Funciones" /></div>
@@ -107,7 +108,7 @@ export default async function Admin() {
       </form>
       {(clases ?? []).map((c) => (
         <form key={c.id} action={cargarGrabacion} className="card" style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-          <span style={{ flex: 1 }}>{new Date(c.fecha).toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' })} — {c.titulo}</span>
+          <span style={{ flex: 1 }}>{fechaCorta(c.fecha)}: {c.titulo}</span>
           <input type="hidden" name="id" value={c.id} />
           <input name="grabacion" defaultValue={c.grabacion ?? ''} placeholder="Link de la grabación" style={{ flex: 2, margin: 0 }} />
           <button>Guardar</button>
@@ -120,7 +121,7 @@ export default async function Admin() {
         <tbody>
           {(compras ?? []).slice(0, 50).map((c) => (
             <tr key={c.id}>
-              <td>{new Date(c.created_at).toLocaleDateString('es-AR')}</td>
+              <td>{soloFecha(c.created_at)}</td>
               <td>{c.profiles?.nombre}</td>
               <td>{c.productos?.nombre}</td>
               <td>{pesos(c.monto_ars)}</td>
