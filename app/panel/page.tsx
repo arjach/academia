@@ -148,6 +148,8 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
         </ul>
       </div>
 
+      <p className="card consulta-aviso"><b>¿Te trabaste con un ejercicio?</b> Mandale una foto a una profe y te responde en menos de 24 horas. <Link href="/consultas" className="btn sec">Hacer una consulta</Link></p>
+
       <h2>Mi material</h2>
       {unidades.length ? (
         <div className="grid">

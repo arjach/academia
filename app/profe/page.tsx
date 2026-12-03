@@ -34,6 +34,25 @@ async function corregir(form: FormData) {
   revalidatePath('/profe')
 }
 
+async function responderConsulta(form: FormData) {
+  'use server'
+  const { s, user, perfil } = await usuario()
+  if (!user || !perfil || perfil.rol === 'alumno') return
+  const id = String(form.get('consulta_id'))
+  const audio = String(form.get('audio_path') ?? '') || null
+  const respuesta = String(form.get('respuesta') ?? '').trim()
+  if (!respuesta && !audio) return
+  const { data: c } = await s.from('consultas').update({
+    estado: 'respondida', profe_id: user.id, respuesta: respuesta || null, audio_path: audio,
+    minutos: Number(form.get('minutos')) || null, respondida_at: new Date().toISOString(),
+  }).eq('id', id).eq('estado', 'pendiente').select('user_id').single()
+  if (!c) return
+  const { data: u } = await sbAdmin().auth.admin.getUserById(c.user_id)
+  await enviarMail(u.user?.email, 'Te respondieron la consulta',
+    `<p>${perfil.nombre ?? 'Tu profe'} respondió tu consulta${audio ? ' con un audio' : ''}.</p>${link('/consultas', 'Ver la respuesta')}`)
+  revalidatePath('/profe')
+}
+
 async function guardarPerfil(form: FormData) {
   'use server'
   const { s, user, perfil } = await usuario()
@@ -108,6 +127,12 @@ export default async function Profe() {
   const reservadosIds = [...new Set((turnos ?? []).map((t) => t.alumno_id).filter(Boolean))] as string[]
   const { data: reservados } = reservadosIds.length ? await s.from('profiles').select('id, nombre, whatsapp').in('id', reservadosIds) : { data: [] }
 
+  const { data: consultas } = await s.from('consultas').select('*, alumno:profiles!consultas_user_id_fkey(nombre, profe_id)').eq('estado', 'pendiente').order('created_at')
+  const consultasConFoto = await Promise.all((consultas ?? []).map(async (c: any) => ({
+    ...c,
+    url: c.foto_path ? (await s.storage.from('entregas').createSignedUrl(c.foto_path, 3600)).data?.signedUrl : null,
+  })))
+
   const conLinks = await Promise.all(
     (pendientes ?? []).map(async (e) => {
       const { data } = await s.storage.from('entregas').createSignedUrl(e.archivo_path, 3600)
@@ -145,6 +170,32 @@ export default async function Profe() {
           </table>
         </div>
       )}
+
+      <h2 id="consultas">Consultas con foto ({consultasConFoto.length})</h2>
+      <p>Prometemos respuesta en menos de 24 horas. Un audio de un minuto suele alcanzar.</p>
+      {consultasConFoto.length === 0 && <p className="nota">No hay consultas esperando.</p>}
+      {consultasConFoto.map((c) => {
+        const horas = Math.floor((Date.now() - new Date(c.created_at).getTime()) / 36e5)
+        return (
+          <div key={c.id} className="card">
+            <p>
+              <b>{c.alumno?.nombre ?? 'Alumno'}</b> {c.unidad && <span className="chip">{c.unidad}</span>}
+              {c.alumno?.profe_id === user.id && <span className="chip fuerte">Tu alumno</span>}
+              <span className={horas >= 20 ? 'chip mal' : 'chip'}>{horas < 1 ? 'Recién' : `Hace ${horas} h`}</span>
+            </p>
+            {c.url && <a href={c.url} target="_blank"><img src={c.url} alt="Foto de la consulta" className="consulta-img" /></a>}
+            <p style={{ whiteSpace: 'pre-wrap' }}>{c.texto}</p>
+            <form action={responderConsulta}>
+              <input type="hidden" name="consulta_id" value={c.id} />
+              <GrabadorAudio alumnoId={c.user_id} entregaId={`consulta-${c.id}`} />
+              <label htmlFor={`r-${c.id}`}>Respuesta escrita</label>
+              <textarea id={`r-${c.id}`} name="respuesta" rows={3} placeholder="Si grabaste un audio, puede quedar vacío." />
+              <div className="grid"><div><label>Minutos que te llevó</label><input name="minutos" type="number" min={1} /></div></div>
+              <button>Enviar respuesta</button>
+            </form>
+          </div>
+        )
+      })}
 
       <h2>Correcciones pendientes ({conLinks.length})</h2>
       <p>Las más viejas primero. Al guardar, el alumno ve la devolución en su panel y le llega un mail.</p>

@@ -325,3 +325,51 @@ legend { font: 700 1.1rem var(--display); }
 .orden-recta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-height: 40px; margin-top: 12px; padding: 8px 12px; border-top: 3px solid var(--eje, #9AAA9D); }
 .orden-recta span { font: 800 1rem var(--display); background: var(--vertice-claro); border-radius: 8px; padding: 4px 10px; }
 .orden-recta span + span::before { content: '<'; margin: 0 8px 0 -2px; color: var(--tinta-suave); }
+
+/* Consultas con foto */
+.consulta-aviso { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; background: var(--vertice-claro); border-color: transparent; }
+.consulta-aviso .btn { margin-left: auto; }
+.consulta-foto { position: relative; display: grid; place-items: center; min-height: 140px; border: 2px dashed var(--linea); border-radius: 12px; background: var(--papel); padding: 12px; text-align: center; color: var(--tinta-suave); margin: 4px 0 14px; }
+.consulta-foto img { max-height: 260px; max-width: 100%; border-radius: 8px; }
+.consulta-foto input { position: absolute; inset: 0; opacity: 0; cursor: pointer; margin: 0; }
+.consulta-foto:focus-within { border-color: var(--pizarron); }
+.consulta-img { display: block; max-width: 100%; max-height: 420px; border-radius: 10px; border: 1px solid var(--linea); margin: 8px 0; }
+.consulta-respuesta { background: var(--verde-claro); border-radius: 12px; padding: 10px 14px; }
+.consulta-respuesta audio { width: 100%; margin: 4px 0; }
+.consulta .nota { margin: 0 0 6px; }
+
+/* Curso gratis */
+.curso-hero { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+.curso-form button { width: 100%; }
+.curso-temario { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.curso-temario li { background: #fff; border: 1px solid var(--linea); border-radius: 12px; padding: 10px 14px; font-weight: 700; color: var(--verde-oscuro); }
+.curso-temario span { display: block; font-size: .8rem; color: var(--pizarron); }
+.curso-dias { display: flex; gap: 6px; margin: 8px 0; }
+.curso-dias a, .curso-dias span { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; font: 800 .95rem var(--display); text-decoration: none; }
+.curso-dias a { background: var(--verde-claro); color: var(--verde-oscuro); }
+.curso-dias a[aria-current] { background: var(--pizarron); color: #FFF7EC; }
+.curso-dias span { background: var(--cuadricula); color: var(--tinta-suave); opacity: .6; }
+.curso-respuesta { background: var(--vertice-claro); border-radius: 10px; padding: 10px 14px; }
+.curso-respuesta summary { cursor: pointer; font-weight: 700; }
+.curso-siguiente { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 20px; }
+.curso-banda { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; background: var(--vertice-claro); border-radius: 18px; padding: 24px clamp(18px, 4vw, 36px); }
+.curso-banda h2 { margin-top: 0; }
+.curso-banda p { margin-bottom: 0; max-width: 52ch; }
+@media (max-width: 760px) { .curso-hero { grid-template-columns: 1fr; } }
+
+/* Grupos y cupones */
+.grupos-planes { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+.grupos-planes .card { margin: 0; }
+.grupos-planes h2 { margin: 0; font-size: 1.2rem; }
+.grupos-desc { color: var(--tinta-suave); margin: 2px 0 8px; }
+.grupos-pct { font: 800 2rem var(--display); color: var(--pizarron); margin: 0 0 6px; }
+.grupos-pct span { font-size: 1rem; color: var(--tinta-suave); }
+.grupos-form .tp-unidades { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.cupon-form { margin: 10px 0 18px; }
+.cupon-form > div { display: flex; gap: 8px; max-width: 420px; }
+.cupon-form input { margin: 4px 0 0; text-transform: uppercase; }
+.cupon-form button { margin-top: 4px; }
+.cupon-form p { margin: 6px 0 0; }
+tr.apagado { opacity: .5; }
+.pie-links { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 10px; }
+.pie-links a { color: inherit; }

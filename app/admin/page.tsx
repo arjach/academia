@@ -93,6 +93,10 @@ export default async function Admin() {
 
       <Arrepentimientos />
 
+      <GruposYCupones />
+
+      <CursoGratis />
+
       <AlumnosYProfes />
 
       <h2>Precios</h2>
@@ -152,6 +156,145 @@ export default async function Admin() {
         </tbody>
       </table>
     </main>
+  )
+}
+
+// Link de WhatsApp para números argentinos escritos de cualquier forma.
+function waLink(n: string) {
+  const d = n.replace(/\D/g, '').replace(/^0/, '')
+  return `https://wa.me/${d.startsWith('54') ? d : '549' + d}`
+}
+
+async function crearCupon(form: FormData) {
+  'use server'
+  const s = await esAdmin()
+  if (!s) return
+  const codigo = String(form.get('codigo') ?? '').trim().toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 30)
+  const pct = Math.min(90, Math.max(1, Number(form.get('pct')) || 0))
+  if (!codigo || !pct) return
+  await s.from('cupones').upsert({
+    codigo, descuento_pct: pct,
+    usos_max: Number(form.get('usos_max')) || null,
+    vence: String(form.get('vence') ?? '') || null,
+    solo_tipo: String(form.get('solo_tipo') ?? '') || null,
+    nota: String(form.get('nota') ?? '').trim() || null,
+    activo: true,
+  })
+  revalidatePath('/admin')
+}
+
+async function alternarCupon(form: FormData) {
+  'use server'
+  const s = await esAdmin()
+  if (!s) return
+  await s.from('cupones').update({ activo: form.get('activo') === 'true' }).eq('codigo', String(form.get('codigo')))
+  revalidatePath('/admin')
+}
+
+async function estadoPedido(form: FormData) {
+  'use server'
+  if (!(await esAdmin())) return
+  await sbAdmin().from('pedidos_grupo').update({ estado: String(form.get('estado')) }).eq('id', String(form.get('id')))
+  revalidatePath('/admin')
+}
+
+async function GruposYCupones() {
+  const s = await esAdmin()
+  if (!s) return null
+  const [{ data: cupones }, { data: pedidos }] = await Promise.all([
+    s.from('cupones').select('*').order('created_at', { ascending: false }),
+    sbAdmin().from('pedidos_grupo').select('*').order('created_at', { ascending: false }).limit(50),
+  ])
+  return (
+    <>
+      <h2 id="grupos">Pedidos de grupos y colegios</h2>
+      {!pedidos?.length ? <p className="nota">Todavía no llegó ninguno. La página pública es /grupos.</p> : (
+        <table>
+          <thead><tr><th>Fecha</th><th>Quién</th><th>Cuántos</th><th>Mensaje</th><th>Estado</th></tr></thead>
+          <tbody>
+            {pedidos.map((p) => (
+              <tr key={p.id}>
+                <td>{soloFecha(p.created_at)}</td>
+                <td><b>{p.nombre}</b>{p.institucion && <> ({p.institucion})</>}<br /><span className="chip">{p.tipo}</span> <a href={`mailto:${p.email}`}>{p.email}</a>{p.whatsapp && <><br /><a href={waLink(p.whatsapp)}>{p.whatsapp}</a></>}</td>
+                <td>{p.cantidad}</td>
+                <td>{p.mensaje}</td>
+                <td>
+                  <form action={estadoPedido} className="fila-pack">
+                    <input type="hidden" name="id" value={p.id} />
+                    <select name="estado" defaultValue={p.estado} style={{ margin: 0 }}>
+                      <option value="nuevo">Nuevo</option><option value="contactado">Contactado</option><option value="cerrado">Cerrado</option>
+                    </select>
+                    <button>Guardar</button>
+                  </form>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+
+      <h2>Códigos de descuento</h2>
+      <p className="nota">Para un grupo, creá un código con el cupo de alumnos y mandáselo. Se usa en la tienda, o con el link /tienda?cupon=CODIGO.</p>
+      <form action={crearCupon} className="card">
+        <div className="grid">
+          <div><label htmlFor="cu-cod">Código</label><input id="cu-cod" name="codigo" required placeholder="COLEGIO-SANTAMARIA" /></div>
+          <div><label htmlFor="cu-pct">Descuento (%)</label><input id="cu-pct" name="pct" type="number" min={1} max={90} required defaultValue={15} /></div>
+          <div><label htmlFor="cu-usos">Usos máximos (vacío = sin límite)</label><input id="cu-usos" name="usos_max" type="number" min={1} /></div>
+          <div><label htmlFor="cu-vence">Vence (opcional)</label><input id="cu-vence" name="vence" type="date" /></div>
+          <div><label htmlFor="cu-tipo">Vale para</label>
+            <select id="cu-tipo" name="solo_tipo" defaultValue="">
+              <option value="">Todo</option><option value="programa">Solo el programa completo</option><option value="pack">Solo los packs</option><option value="consultas">Solo consultas</option><option value="tutoria">Solo clases individuales</option>
+            </select>
+          </div>
+          <div><label htmlFor="cu-nota">Nota interna</label><input id="cu-nota" name="nota" placeholder="Grupo de 4 de Martina" /></div>
+        </div>
+        <button>Crear código</button>
+      </form>
+      {!!cupones?.length && (
+        <table>
+          <thead><tr><th>Código</th><th>Descuento</th><th>Usos</th><th>Vence</th><th>Nota</th><th></th></tr></thead>
+          <tbody>
+            {cupones.map((c) => (
+              <tr key={c.codigo} className={c.activo ? '' : 'apagado'}>
+                <td><b>{c.codigo}</b></td>
+                <td>{c.descuento_pct} %{c.solo_tipo && <><br /><span className="nota">solo {c.solo_tipo}</span></>}</td>
+                <td>{c.usos}{c.usos_max ? ` de ${c.usos_max}` : ''}</td>
+                <td>{c.vence ?? '—'}</td>
+                <td>{c.nota}</td>
+                <td>
+                  <form action={alternarCupon}>
+                    <input type="hidden" name="codigo" value={c.codigo} />
+                    <input type="hidden" name="activo" value={String(!c.activo)} />
+                    <button className="btn sec">{c.activo ? 'Desactivar' : 'Activar'}</button>
+                  </form>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </>
+  )
+}
+
+async function CursoGratis() {
+  const { data } = await sbAdmin().from('curso_suscriptores').select('nombre, email, whatsapp, dia, baja, created_at').order('created_at', { ascending: false }).limit(500)
+  const subs = data ?? []
+  if (!subs.length) return <><h2>Curso gratis por mail</h2><p className="nota">Todavía no se anotó nadie. La página es /curso-gratis.</p></>
+  const activos = subs.filter((x) => !x.baja)
+  const porDia = Array.from({ length: 7 }, (_, i) => activos.filter((x) => x.dia === i + 1).length)
+  const conWa = subs.filter((x) => x.whatsapp && !x.baja).slice(0, 20)
+  return (
+    <>
+      <h2>Curso gratis por mail</h2>
+      <p><b>{subs.length}</b> anotados, {subs.length - activos.length} se dieron de baja. Van por el día: {porDia.map((n, i) => `${i + 1}: ${n}`).join(' · ')}.</p>
+      {conWa.length > 0 && (
+        <details>
+          <summary>Últimos que dejaron WhatsApp ({conWa.length})</summary>
+          <ul>{conWa.map((x) => <li key={x.email}>{x.nombre ?? x.email}: <a href={waLink(x.whatsapp!)}>{x.whatsapp}</a> (día {x.dia})</li>)}</ul>
+        </details>
+      )}
+    </>
   )
 }
 

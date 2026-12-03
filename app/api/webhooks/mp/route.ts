@@ -29,6 +29,10 @@ export async function POST(req: Request) {
     if (unidades.length) {
       await admin.from('accesos').upsert(unidades.map((u) => ({ user_id: compra.user_id, unidad: u })), { ignoreDuplicates: true })
     }
+    if (compra.cupon) {
+      const { data: c } = await admin.from('cupones').select('usos').eq('codigo', compra.cupon).single()
+      if (c) await admin.from('cupones').update({ usos: c.usos + 1 }).eq('codigo', compra.cupon)
+    }
     await asignarProfeSiFalta(compra.user_id)
     const { data: u } = await admin.auth.admin.getUserById(compra.user_id)
     await enviarMail(u.user?.email, `Ya tenés: ${compra.productos?.nombre}`,

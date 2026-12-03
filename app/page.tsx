@@ -9,6 +9,8 @@ const FAQ = [
   ['¿Las clases son en vivo?', 'Las dos cosas. El material, los ejercicios y las correcciones son a tu ritmo. En el programa completo hay una clase grupal en vivo por semana, que queda grabada. Y si querés atención solo para vos, podés reservar clases individuales de una hora con una profe, en el día y horario que te quede cómodo.'],
   ['¿Quién corrige?', 'Profesoras de matemática y física. No es una corrección automática: leen tu resolución y te dicen qué hacer distinto.'],
   ['¿Y si ya compré packs y después quiero el programa?', 'Todo lo que pagaste se descuenta del programa completo. Nada se pierde.'],
+  ['¿Puedo preguntar cuando me trabo?', 'Sí. Le sacás una foto al ejercicio y una profe te responde por escrito o por audio en menos de 24 horas. La primera consulta es de regalo; después hay packs de 5, y el programa completo incluye 10 por semana.'],
+  ['¿Hay descuento si nos anotamos varios?', 'Sí: 15 % para grupos de 3 a 5 amigos y 25 % desde 6. Para colegios armamos convenios a medida. Pedí tu código en la página de grupos.'],
   ['¿Cómo pago?', 'Con Mercado Pago: tarjeta, débito, dinero en cuenta o efectivo. El acceso se habilita apenas se acredita el pago.'],
   ['¿Tengo que estar en Bahía Blanca?', 'No, es todo online. Solo necesitás celular o computadora.'],
 ]
@@ -68,6 +70,14 @@ export default function Home() {
           <li><h3>Programa completo de 10 semanas</h3><span className="valor">Todo incluido</span><p>Material, corrección semanal, clase grupal en vivo y trabajos prácticos.</p></li>
         </ol>
         <p style={{ marginTop: 16 }}><Link href="/temario">Ver el temario completo</Link> o <Link href="/tienda">ver precios</Link></p>
+      </div>
+
+      <div className="seccion curso-banda">
+        <div>
+          <h2>¿Todavía no sabés si lo necesitás?</h2>
+          <p>Anotate al curso gratis: <b>7 días, 7 errores que hacen desaprobar el ingreso</b>. Una lección corta por día en tu mail.</p>
+        </div>
+        <Link href="/curso-gratis" className="btn grande">Quiero el curso gratis</Link>
       </div>
 
       <div className="seccion prosa">
