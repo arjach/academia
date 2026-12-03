@@ -9,7 +9,7 @@ export async function POST(req: Request) {
     user_id: user?.id ?? null,
     email: String(body.email ?? '').slice(0, 200) || user?.email || null,
     whatsapp: String(body.whatsapp ?? '').slice(0, 40) || null,
-    respuestas: body.respuestas,
+    respuestas: { ...body.respuestas, _segundos: Number(body.segundos) || null },
     resultado: body.resultado,
   })
   return NextResponse.json({ ok: true })

@@ -1,5 +1,5 @@
 'use client'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import preguntas from '@/content/diagnostico.json'
 import { UNIDADES } from '@/lib/unidades'
@@ -10,6 +10,14 @@ export default function Diagnostico() {
   const [resp, setResp] = useState<Record<string, number>>({})
   const [contacto, setContacto] = useState({ email: '', whatsapp: '' })
   const [res, setRes] = useState<Resultado | null>(null)
+  const [inicio] = useState(() => Date.now())
+  const [seg, setSeg] = useState(0)
+  useEffect(() => {
+    if (res) return
+    const t = setInterval(() => setSeg(Math.floor((Date.now() - inicio) / 1000)), 1000)
+    return () => clearInterval(t)
+  }, [res, inicio])
+  const reloj = `${Math.floor(seg / 60)}:${String(seg % 60).padStart(2, '0')}`
 
   async function terminar(e: React.FormEvent) {
     e.preventDefault()
@@ -21,7 +29,7 @@ export default function Diagnostico() {
     }
     setRes(r)
     window.scrollTo(0, 0)
-    await fetch('/api/diagnostico', { method: 'POST', body: JSON.stringify({ respuestas: resp, resultado: r, ...contacto }) })
+    await fetch('/api/diagnostico', { method: 'POST', body: JSON.stringify({ respuestas: resp, resultado: r, segundos: seg, ...contacto }) })
   }
 
   if (res) {
@@ -30,6 +38,7 @@ export default function Diagnostico() {
     return (
       <main>
         <h1>Tu resultado: {total} de {preguntas.length}</h1>
+        <p>Tardaste {reloj} minutos.</p>
         <table>
           <thead><tr><th>Unidad</th><th>Resultado</th></tr></thead>
           <tbody>
@@ -38,6 +47,18 @@ export default function Diagnostico() {
             ))}
           </tbody>
         </table>
+        {preguntas.some((p) => resp[p.id] !== p.correcta) && (
+          <>
+            <h2>Revisá estas</h2>
+            {preguntas.filter((p) => resp[p.id] !== p.correcta).map((p) => (
+              <div key={p.id} className="card">
+                <p><span className="chip">{p.unidad}</span> {p.enunciado}</p>
+                <p>{resp[p.id] === undefined ? 'La dejaste en blanco.' : <>Marcaste <span className="mal">{p.opciones[resp[p.id]]}</span>.</>} Respuesta: <span className="ok">{p.opciones[p.correcta]}</span></p>
+                <p>{p.explicacion}</p>
+              </div>
+            ))}
+          </>
+        )}
         {flojas.length > 0 ? (
           <div className="card destacado">
             <h2>Te conviene repasar</h2>
@@ -54,7 +75,10 @@ export default function Diagnostico() {
   return (
     <main>
       <h1>Test diagnóstico</h1>
-      <p>{preguntas.length} preguntas de matemática y física. Respondé sin calculadora y sin apuro; si no sabés, dejala en blanco.</p>
+      <p>{preguntas.length} preguntas de matemática y física, unos 15 minutos. Tené a mano papel y lápiz, sin calculadora. Si no sabés una, dejala en blanco: así el resultado es más útil.</p>
+      <p style={{ position: 'sticky', top: 0, background: 'var(--fondo)', padding: '6px 0', fontWeight: 600 }}>
+        ⏱ {reloj} · {Object.keys(resp).length}/{preguntas.length} respondidas
+      </p>
       <form onSubmit={terminar}>
         {preguntas.map((p, i) => (
           <div key={p.id} className="card">

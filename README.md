@@ -24,5 +24,12 @@ Local: `cp .env.example .env.local`, completar y `npm install && npm run dev`.
 
 ## Contenido
 
-- `content/unidades/M1.md … F8.md, SIM.md`: pegar cada unidad exportada a Markdown desde el documento de material. Fórmulas entre `$…$`.
-- `content/diagnostico.json`: 16 preguntas de opción múltiple (una por unidad) para arrancar. Las profes deben revisarlas y ampliarlas con el test completo, en el mismo formato.
+**Material:** en el documento de material, menú Exportar → Markdown (todas las pestañas, o una por una). Después:
+
+```
+node scripts/importar-material.mjs <carpeta-o-archivos-exportados>
+```
+
+El script reconoce cada unidad por el nombre de la pestaña, la guarda en `content/unidades/` (M1 … F8 y SIM) y convierte las fórmulas al formato de la web. Al final avisa qué unidades faltan.
+
+**Diagnóstico:** `content/diagnostico.json`, 24 preguntas de opción múltiple (unos 15 minutos), con 1 o 2 por unidad y una explicación para cada una. Al terminar, el alumno ve el resultado por unidad, las preguntas que erró con la explicación y los packs recomendados. Las profes deben revisarlas antes de publicar.
