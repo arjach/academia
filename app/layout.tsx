@@ -8,7 +8,23 @@ import Link from 'next/link'
 import Logo from '@/components/Logo'
 import { MARCA } from '@/lib/marca'
 
-export const metadata = { title: `${MARCA.nombre} | Ingreso a la universidad`, description: MARCA.bajada }
+const titulo = `${MARCA.nombre} | Ingreso a la universidad`
+const descripcion = 'Diagnóstico gratis de matemática y física para el ingreso a la UNS y la UTN. Material completo y profesoras que corrigen tu trabajo.'
+
+export const metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'),
+  title: titulo,
+  description: descripcion,
+  openGraph: {
+    title: titulo,
+    description: descripcion,
+    siteName: MARCA.nombre,
+    locale: 'es_AR',
+    type: 'website',
+    images: [{ url: '/og.png', width: 1200, height: 630, alt: `${MARCA.nombre}: llegá al ingreso sabiendo qué estudiar` }],
+  },
+  twitter: { card: 'summary_large_image', title: titulo, description: descripcion, images: ['/og.png'] },
+}
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   const wa = MARCA.whatsapp && `https://wa.me/${MARCA.whatsapp}`
