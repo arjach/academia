@@ -1,3 +1,4 @@
+import { MARCA } from './marca'
 // Envío de mails con Resend (resend.com). Si no hay RESEND_API_KEY, no hace nada.
 export async function enviarMail(para: string | null | undefined, asunto: string, html: string) {
   const key = process.env.RESEND_API_KEY
@@ -6,7 +7,7 @@ export async function enviarMail(para: string | null | undefined, asunto: string
     await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: process.env.MAIL_FROM ?? 'Academia <onboarding@resend.dev>', to: para, subject: asunto, html }),
+      body: JSON.stringify({ from: process.env.MAIL_FROM ?? `${MARCA.nombre} <onboarding@resend.dev>`, to: para, subject: asunto, html }),
     })
   } catch (e) {
     console.error('No se pudo enviar el mail', e)
