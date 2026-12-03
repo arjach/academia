@@ -10,7 +10,7 @@ const REGLAS = [
   ['M1', /numeros reales/], ['M2', /expresiones algebraicas/], ['M3', /ecuaciones|inecuaciones/],
   ['M4', /funciones/], ['M6', /trigonometr/], ['F1', /magnitudes/], ['F2', /cinematica/],
   ['F3', /dinamica/], ['F4', /trabajo y energia/], ['F5', /hidrostatica/], ['F6', /calor|temperatura/],
-  ['F7', /electricidad/], ['F8', /ondas|optica/], ['SIM', /simulacro/],
+  ['F7', /electricidad/], ['F8', /ondas|optica/], ['SIM', /simulacro/], ['RES', /resumen/],
 ]
 
 const normalizar = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')

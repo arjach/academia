@@ -16,7 +16,8 @@ export default async function Material({ params }: { params: Promise<{ unidad: s
 
   const staff = perfil?.rol === 'profe' || perfil?.rol === 'admin'
   const { data: acceso } = await s.from('accesos').select('unidad').eq('user_id', user.id).eq('unidad', codigo).maybeSingle()
-  if (!acceso && !staff) {
+  const libre = codigo === 'RES'
+  if (!acceso && !staff && !libre) {
     return (
       <main>
         <h1>{codigo} — {UNIDADES[codigo]}</h1>

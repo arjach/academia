@@ -16,6 +16,7 @@ export const UNIDADES: Record<string, string> = {
   F7: 'Electricidad',
   F8: 'Ondas y óptica',
   SIM: 'Simulacros de ingreso',
+  RES: 'Resúmenes (gratis)',
 }
 
 export const pesos = (n: number) => '$ ' + n.toLocaleString('es-AR')

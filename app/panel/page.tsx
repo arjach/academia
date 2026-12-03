@@ -51,6 +51,7 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
       ) : (
         <p className="card">Todavía no tenés material. <Link href="/diagnostico">Hacé el diagnóstico</Link> para saber por dónde empezar.</p>
       )}
+      <p><Link href="/material/RES">Resúmenes de todas las unidades (gratis)</Link></p>
       {saldo > 0 && <p>Acumulaste {pesos(saldo)} para descontar del <Link href="/tienda">programa completo</Link>.</p>}
 
       {diag && (
