@@ -3,7 +3,7 @@
 Next.js 15 + Supabase + Mercado Pago. Incluye:
 
 - `/diagnostico`: test gratis, se autocorrige, da el resultado por unidad y recomienda packs.
-- `/tienda`: escalones (packs por unidad, simulacros, corrección, programa). Lo pagado se descuenta del programa (mínimo 50 % del precio).
+- `/tienda`: escalones (packs por unidad, trabajos prácticos, corrección, programa). Lo pagado se descuenta del programa (mínimo 50 % del precio).
 - `/panel`: plan de estudio automático (según el diagnóstico y la fecha del examen), material comprado, último diagnóstico, entregas con devolución y clases en vivo.
 - `/material/[unidad]`: unidad en Markdown con fórmulas LaTeX, solo con acceso.
 - `/entregas/nueva`: el alumno sube foto o PDF (con el programa o una corrección comprada).
@@ -11,7 +11,7 @@ Next.js 15 + Supabase + Mercado Pago. Incluye:
 - `/profe`: publicar turnos de clases individuales (con repetición semanal y link de Meet), ver quién reservó, y cola de entregas para corregir.
 - `/temario` y `/temario/[unidad]`: públicos. Temas de cada módulo, cantidad de ejercicios, ficha de resumen y un ejercicio resuelto de muestra, con botón de compra.
 - `/cuaderno`: cuaderno de errores del alumno (los carga la profe al corregir) para repasar antes del examen.
-- Acompañamiento: profe asignada (con foto, presentación y WhatsApp en el panel del alumno), check-in semanal, parábola de avance, unidades marcadas como terminadas, devolución por audio, puntaje de simulacros comparado con el promedio, informe mensual a la familia.
+- Acompañamiento: profe asignada (con foto, presentación y WhatsApp en el panel del alumno), check-in semanal, parábola de avance, unidades marcadas como terminadas, devolución por audio, puntaje de trabajos prácticos comparado con el promedio, informe mensual a la familia.
 - Envíos automáticos (`/api/cron/diario`, una vez por día a las 9 h): aviso a la profe si un alumno no entra hace 7 días; los lunes, plan de la semana; los viernes, check-in; el día 1, informe a la familia. Requieren `CRON_SECRET` y Resend.
 - `/admin`: ingresos, embudo, minutos de corrección por profe, precios y clases.
 

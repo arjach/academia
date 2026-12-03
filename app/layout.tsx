@@ -48,6 +48,11 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             <p className="pie-marca">{MARCA.nombre}</p>
             <p>{MARCA.bajada}. Desde Bahía Blanca, para estudiar desde donde estés.</p>
             {wa && <p><a href={wa}>Escribinos por WhatsApp</a></p>}
+            <nav className="pie-legal" aria-label="Información legal">
+              <Link href="/terminos">Términos y condiciones</Link>
+              <Link href="/privacidad">Privacidad</Link>
+              <Link href="/arrepentimiento" className="btn-arrepentimiento">Botón de arrepentimiento</Link>
+            </nav>
           </div>
         </footer>
       </body>

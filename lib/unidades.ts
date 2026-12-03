@@ -15,7 +15,7 @@ export const UNIDADES: Record<string, string> = {
   F6: 'Calor y temperatura',
   F7: 'Electricidad',
   F8: 'Ondas y óptica',
-  SIM: 'Simulacros de ingreso',
+  SIM: 'Trabajos prácticos de ingreso',
   RES: 'Resúmenes (gratis)',
 }
 

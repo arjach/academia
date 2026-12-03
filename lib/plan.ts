@@ -12,7 +12,7 @@ export function semanasHasta(fecha: string | Date) {
   return Math.max(1, Math.ceil((new Date(fecha).getTime() - Date.now()) / (7 * 864e5)))
 }
 
-// Las unidades flojas pesan el doble. Con 3 semanas o más, la última queda para simulacros.
+// Las unidades flojas pesan el doble. Con 3 semanas o más, la última queda para trabajos prácticos.
 export function armarPlan(res: Resultado, semanas: number, soloMatematica = false): Semana[] {
   const n = Math.max(1, Math.min(20, Math.round(semanas)))
   const slots = n >= 3 ? n - 1 : n

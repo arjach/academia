@@ -36,7 +36,7 @@ export default async function Cuaderno() {
       ) : (
         [...porUnidad.entries()].map(([u, lista]) => (
           <section key={u}>
-            <h2>{UNIDADES[u] ? `${u}: ${UNIDADES[u]}` : u.replace('SIM-', 'Simulacro ')}</h2>
+            <h2>{UNIDADES[u] ? `${u}: ${UNIDADES[u]}` : u.replace('SIM-', 'Trabajo práctico ')}</h2>
             {lista.map((e) => (
               <form key={e.id} action={alternar} className="error-item">
                 <input type="hidden" name="id" value={e.id} />

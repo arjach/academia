@@ -72,7 +72,7 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
     ? await admin.from('profiles').select('nombre, foto_url, bio, whatsapp').eq('id', perfil.profe_id).single()
     : { data: null }
 
-  // Audios firmados y promedio de cada simulacro (solo si lo hicieron al menos 3 alumnos más).
+  // Audios firmados y promedio de cada trabajo práctico (solo si lo hicieron al menos 3 alumnos más).
   const lista = (entregas ?? []) as Entrega[]
   const audios = new Map<string, string>()
   const promedios = new Map<string, { prom: number; n: number }>()
@@ -160,6 +160,12 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
       ) : (
         <p className="card">Todavía no tenés material. Mirá el <Link href="/temario">temario</Link> o <Link href="/diagnostico">hacé el diagnóstico</Link> para saber por dónde empezar.</p>
       )}
+      {unidades.some((u) => /^[MF]\d$/.test(u)) && (
+        <p className="acciones-material">
+          <Link href="/tp-online" className="btn">Hacer un trabajo práctico online</Link>
+          <span>Ocho ejercicios con reloj y nota. Para practicar una unidad, entrá a su material y tocá «Practicar».</span>
+        </p>
+      )}
       <p><Link href="/material/RES">Resúmenes de todas las unidades (gratis)</Link></p>
       {saldo > 0 && <p>Acumulaste {pesos(saldo)} para descontar del <Link href="/tienda">programa completo</Link>.</p>}
 
@@ -205,7 +211,7 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
       {puede ? <Link className="btn" href="/entregas/nueva">Subir una entrega</Link> : <p>Para mandar entregas a corregir necesitás el programa o una <Link href="/tienda">corrección</Link>.</p>}
       {lista.map((e) => (
         <div key={e.id} className="card">
-          <b>{e.titulo}</b> {e.unidad && <span className="chip">{e.unidad.replace('SIM-', 'Simulacro ')}</span>}{' '}
+          <b>{e.titulo}</b> {e.unidad && <span className="chip">{e.unidad.replace('SIM-', 'Trabajo práctico ')}</span>}{' '}
           <span className={e.estado === 'corregida' ? 'ok' : 'nota'}>{e.estado === 'corregida' ? 'Corregida' : 'Esperando corrección'}</span>
           {e.correcciones?.map((c) => {
             const prom = e.unidad ? promedios.get(e.unidad) : undefined
@@ -214,7 +220,7 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
                 {c.puntaje !== null && (
                   <p style={{ margin: '0 0 6px' }}>
                     <b>Puntaje: {String(c.puntaje).replace('.', ',')} de 10.</b>
-                    {prom && <span className="nota"> El promedio de los demás alumnos en este simulacro es {prom.prom.toFixed(1).replace('.', ',')}.</span>}
+                    {prom && <span className="nota"> El promedio de los demás alumnos en este trabajo práctico es {prom.prom.toFixed(1).replace('.', ',')}.</span>}
                   </p>
                 )}
                 {c.nota && <p style={{ margin: '0 0 6px' }}><b>Nota: {c.nota}</b></p>}

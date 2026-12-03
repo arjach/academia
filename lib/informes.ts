@@ -42,7 +42,7 @@ export async function mensajesDelLunes() {
     const semana = diag ? armarPlan(diag.resultado as Resultado, a.fecha_examen ? semanasHasta(a.fecha_examen) : 10, a.solo_matematica)[0] : null
     const tareas = semana
       ? semana.simulacro
-        ? 'Esta semana toca hacer simulacros completos y repasar tus errores.'
+        ? 'Esta semana toca hacer trabajos prácticos completos y repasar tus errores.'
         : `Esta semana te toca: ${semana.unidades.map((u) => `${UNIDADES[u.codigo]}${u.foco === 'a fondo' ? ' (a fondo)' : ''}`).join(', ')}.`
       : 'Hacé el diagnóstico gratis para que tu plan se arme solo.'
     const html =

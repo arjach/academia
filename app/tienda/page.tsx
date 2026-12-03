@@ -70,7 +70,7 @@ export default async function Tienda({ searchParams }: { searchParams: Promise<{
         ))}
       </div>
 
-      <h2 id="clases">Simulacros, correcciones y clases individuales</h2>
+      <h2 id="clases">Trabajos prácticos, correcciones y clases individuales</h2>
       <div className="grid">
         {otros.map((p) => (
           <div key={p.id} className="card">
@@ -81,6 +81,7 @@ export default async function Tienda({ searchParams }: { searchParams: Promise<{
           </div>
         ))}
       </div>
+      <p className="nota-legal">Al comprar aceptás los <Link href="/terminos">términos y condiciones</Link>. Tenés 10 días para arrepentirte de la compra con el <Link href="/arrepentimiento">botón de arrepentimiento</Link>.</p>
     </main>
   )
 }

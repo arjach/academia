@@ -29,7 +29,7 @@ export default function Temario() {
       <p className="prosa">Cada módulo trae teoría explicada con ejemplos, ejercicios resueltos paso a paso y ejercicios para practicar con sus respuestas. Entrá a cualquiera para ver los temas, la ficha de resumen y un ejercicio resuelto de muestra.</p>
       {grupo('M', 'Matemática')}
       {grupo('F', 'Física')}
-      {grupo('SIM', 'Simulacros')}
+      {grupo('SIM', 'Trabajos prácticos')}
       <p style={{ marginTop: 28 }}>¿No sabés por dónde empezar? <Link href="/diagnostico">Hacé el diagnóstico gratis</Link> y te decimos qué módulos te conviene estudiar.</p>
     </main>
   )

@@ -77,7 +77,7 @@ export default function Diagnostico() {
             <Link className="btn" href={`/tienda?unidades=${flojas.join(',')}`}>Ver los packs de esas unidades</Link>
           </div>
         ) : (
-          <div className="card"><p>¡Muy bien! Probá con el pack de simulacros para medirte en formato de examen.</p><Link className="btn" href="/tienda">Ir a la tienda</Link></div>
+          <div className="card"><p>¡Muy bien! Probá con el pack de trabajos prácticos para medirte en formato de examen.</p><Link className="btn" href="/tienda">Ir a la tienda</Link></div>
         )}
       </main>
     )

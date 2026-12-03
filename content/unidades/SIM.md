@@ -1,8 +1,8 @@
-# Simulacros de examen
+# Trabajos prácticos de examen
 
-Cada simulacro se hace con tiempo y sin mirar la resolución. Después se corrige con la grilla y se repasan las unidades donde hubo errores.
+Cada trabajo práctico se hace con tiempo y sin mirar la resolución. Después se corrige con la grilla y se repasan las unidades donde hubo errores.
 
-## Simulacro 1 de ingreso: Matemática
+## Trabajo práctico 1 de ingreso: Matemática
 
 Duración: 2 horas. Sin calculadora. 10 ejercicios de 1 punto; se aprueba con 6.
 
@@ -34,9 +34,9 @@ Duración: 2 horas. Sin calculadora. 10 ejercicios de 1 punto; se aprueba con 6.
 9. a) Con t = 2^x: t² − 5t + 4 = 0, t = 1 o t = 4, entonces **x = 0 o x = 2**. b) Condición x > 1. log₃(x² − 1) = 1, entonces x² = 4 y x = ±2. Solo sirve **x = 2**.
 10. cos² x = 1 − sen² x: 2 − 2sen² x + sen x − 1 = 0, es decir 2sen² x − sen x − 1 = 0, con sen x = 1 o sen x = −1/2. Soluciones: **x = π/2, x = 7π/6, x = 11π/6**.
 
-## Simulacro 2 de ingreso: Matemática
+## Trabajo práctico 2 de ingreso: Matemática
 
-Duración: 2 horas. Calculadora científica permitida solo en los ejercicios 8 y 9. Mismo criterio de corrección que el simulacro 1.
+Duración: 2 horas. Calculadora científica permitida solo en los ejercicios 8 y 9. Mismo criterio de corrección que el trabajo práctico 1.
 
 ### Enunciados
 
@@ -64,7 +64,7 @@ Duración: 2 horas. Calculadora científica permitida solo en los ejercicios 8 y
 9. c² = 64 + 25 − 2·8·5·0,5 = 49, **c = 7 cm**. Área = ½ · 8 · 5 · sen 60° = 10√3 ≈ **17,32 cm²**. cos A = (25 + 49 − 64)/(2·5·7) = 1/7, entonces **A ≈ 81,8°** y **B ≈ 38,2°**.
 10. (sen x + cos x)² = sen² x + 2 sen x cos x + cos² x = 1 + sen 2x. Entonces 1 + sen 2x = 1 y sen 2x = 0, es decir 2x = kπ. En \[0, 2π): **x = 0, π/2, π, 3π/2**.
 
-## Simulacro de ingreso: Física
+## Trabajo práctico de ingreso: Física
 
 Duración: 2 horas. Calculadora permitida. g = 10 m/s²; sen 37° ≈ 0,6 y cos 37° ≈ 0,8. Mismo criterio de corrección que los de matemática; en física, un resultado sin unidad pierde los 0,2 puntos del resultado.
 

@@ -166,9 +166,9 @@ from (values
 ) as t(u, n, o);
 
 insert into productos (id, nombre, descripcion, tipo, unidades, precio_ars, precio_usd, orden) values
-  ('simulacros', 'Pack de simulacros', 'Tres simulacros de ingreso resueltos, con clave y criterios de puntaje.', 'simulacros', '{SIM}', 8000, 6, 30),
-  ('correccion', 'Corrección de un simulacro', 'Subís tu simulacro y una profe te devuelve por escrito dónde fallaste y qué repasar.', 'correccion', '{}', 12000, 10, 40),
-  ('programa', 'Programa completo de ingreso (10 semanas)', 'Todo el material, plan, corrección semanal, clase grupal en vivo y simulacros. Lo que ya pagaste se descuenta.', 'programa',
+  ('simulacros', 'Pack de trabajos prácticos', 'Tres trabajos prácticos de ingreso resueltos, con clave y criterios de puntaje.', 'simulacros', '{SIM}', 8000, 6, 30),
+  ('correccion', 'Corrección de un trabajo práctico', 'Subís tu trabajo práctico y una profe te devuelve por escrito dónde fallaste y qué repasar.', 'correccion', '{}', 12000, 10, 40),
+  ('programa', 'Programa completo de ingreso (10 semanas)', 'Todo el material, plan, corrección semanal, clase grupal en vivo y trabajos prácticos. Lo que ya pagaste se descuenta.', 'programa',
    '{M1,M2,M3,M4,M5,M6,M7,M8,F1,F2,F3,F4,F5,F6,F7,F8,SIM}', 60000, 50, 1);
 
 -- Después de este archivo, ejecutar también los de supabase/migraciones/ en orden.

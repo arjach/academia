@@ -15,7 +15,7 @@ export default function PlanTabla({ plan }: { plan: Semana[] }) {
                   {u.codigo} {UNIDADES[u.codigo]}{u.foco === 'a fondo' ? ' · a fondo' : ''}
                 </span>
               ))}
-              {s.simulacro && <span className="chip fuerte">Simulacros completos y repaso de errores</span>}
+              {s.simulacro && <span className="chip fuerte">Trabajos prácticos completos y repaso de errores</span>}
               {!s.unidades.length && !s.simulacro && '—'}
             </td>
           </tr>

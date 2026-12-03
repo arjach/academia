@@ -91,6 +91,8 @@ export default async function Admin() {
         <div className="card"><p>Minutos de corrección</p>{Object.entries(minutosPorProfe).map(([n, m]) => <p key={n}>{n}: {m} min</p>)}</div>
       </div>
 
+      <Arrepentimientos />
+
       <AlumnosYProfes />
 
       <h2>Precios</h2>
@@ -150,6 +152,49 @@ export default async function Admin() {
         </tbody>
       </table>
     </main>
+  )
+}
+
+async function resolverArrepentimiento(form: FormData) {
+  'use server'
+  if (!(await esAdmin())) return
+  await sbAdmin().from('arrepentimientos').update({ estado: String(form.get('estado')) }).eq('id', String(form.get('id')))
+  revalidatePath('/admin')
+}
+
+async function Arrepentimientos() {
+  const { data } = await sbAdmin().from('arrepentimientos').select('*').order('created_at', { ascending: false }).limit(50)
+  if (!data?.length) return null
+  const pendientes = data.filter((a) => a.estado === 'pendiente').length
+  return (
+    <>
+      <h2>Pedidos de arrepentimiento {pendientes > 0 && <span className="chip mal">{pendientes} pendientes</span>}</h2>
+      <p className="nota">Hay que devolver el dinero por el mismo medio de pago si el pedido llegó dentro de los 10 días de la compra y el material no se usó. Escribile a la persona antes de marcarlo.</p>
+      <table>
+        <thead><tr><th>Fecha</th><th>Código</th><th>Quién</th><th>Qué pidió</th><th>Estado</th></tr></thead>
+        <tbody>
+          {data.map((a) => (
+            <tr key={a.id}>
+              <td>{soloFecha(a.created_at)}</td>
+              <td>{a.codigo}</td>
+              <td>{a.nombre}<br /><a href={`mailto:${a.email}`}>{a.email}</a></td>
+              <td>{a.detalle}{a.motivo && <><br /><span className="nota">{a.motivo}</span></>}</td>
+              <td>
+                <form action={resolverArrepentimiento} className="fila-pack">
+                  <input type="hidden" name="id" value={a.id} />
+                  <select name="estado" defaultValue={a.estado} style={{ margin: 0 }}>
+                    <option value="pendiente">Pendiente</option>
+                    <option value="resuelto">Devuelto</option>
+                    <option value="rechazado">No corresponde</option>
+                  </select>
+                  <button>Guardar</button>
+                </form>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </>
   )
 }
 

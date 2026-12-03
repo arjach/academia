@@ -151,7 +151,7 @@ export default async function Profe() {
       {conLinks.map((e) => (
         <div key={e.id} className="card">
           <p>
-            <b>{e.titulo}</b> {e.unidad && <span className="chip">{e.unidad.replace('SIM-', 'Simulacro ')}</span>} de {e.profiles?.nombre}
+            <b>{e.titulo}</b> {e.unidad && <span className="chip">{e.unidad.replace('SIM-', 'Trabajo práctico ')}</span>} de {e.profiles?.nombre}
             {e.profiles?.profe_id === user.id && <span className="chip fuerte">Tu alumno</span>}. Enviada el {soloFecha(e.created_at)}.
           </p>
           {e.url && <p><a className="btn sec" href={e.url} target="_blank">Abrir la entrega</a></p>}
@@ -163,7 +163,7 @@ export default async function Profe() {
             <label htmlFor={`e-${e.id}`}>Errores para su cuaderno (uno por línea)</label>
             <textarea id={`e-${e.id}`} name="errores" rows={3} placeholder={'Al dividir por −2 no invirtió la desigualdad\nOlvidó verificar la solución de la ecuación con raíz'} />
             <div className="grid">
-              <div><label>Puntaje de 0 a 10 (para simulacros)</label><input name="puntaje" inputMode="decimal" placeholder="7,5" /></div>
+              <div><label>Puntaje de 0 a 10 (para trabajos prácticos)</label><input name="puntaje" inputMode="decimal" placeholder="7,5" /></div>
               <div><label>Nota o comentario corto (opcional)</label><input name="nota" placeholder="Muy buen planteo" /></div>
               <div><label>Minutos que te llevó</label><input name="minutos" type="number" min={1} /></div>
             </div>

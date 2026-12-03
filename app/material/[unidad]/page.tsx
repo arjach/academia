@@ -45,10 +45,14 @@ export default async function Material({ params }: { params: Promise<{ unidad: s
 
   return (
     <main>
-      <p><Link href="/panel">Volver a mi panel</Link></p>
+      <p className="material-nav">
+        <Link href="/panel">Volver a mi panel</Link>
+        {/^[MF]\d$/.test(codigo) && <Link href={`/practica/${codigo}`} className="btn">Practicar con corrección al instante</Link>}
+      </p>
       <article className="material">
         {md ? <Md>{md}</Md> : <p>El material de esta unidad se está cargando.</p>}
       </article>
+      {/^[MF]\d$/.test(codigo) && <p><Link href={`/practica/${codigo}`} className="btn">Practicar los ejercicios de {codigo}</Link></p>}
       {seMarca && (
         <form action={marcar} className="marcar-unidad">
           <input type="hidden" name="unidad" value={codigo} />

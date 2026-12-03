@@ -40,7 +40,7 @@ export default function Home() {
         <ol className="pasos">
           <li><h3>Hacés el diagnóstico</h3><p>24 preguntas de matemática y física. Ves qué unidades tenés firmes y cuáles no, con la explicación de cada error.</p></li>
           <li><h3>Seguís tu plan</h3><p>Un plan semana a semana hasta tu examen, con material completo de las unidades que te cuestan.</p></li>
-          <li><h3>Una profe te corrige</h3><p>Subís tus simulacros resueltos y te devuelve por escrito dónde fallaste y qué repasar.</p></li>
+          <li><h3>Una profe te corrige</h3><p>Subís tus trabajos prácticos resueltos y te devuelve por escrito dónde fallaste y qué repasar.</p></li>
         </ol>
       </div>
 
@@ -50,8 +50,8 @@ export default function Home() {
         <ol className="escalera">
           <li><h3>Diagnóstico</h3><span className="valor">Gratis</span><p>Resultado por unidad, explicación de cada error y plan de estudio.</p></li>
           <li><h3>Packs por unidad</h3><span className="valor">Desde un pack</span><p>Teoría clara, ejercicios resueltos paso a paso y práctica con respuestas.</p></li>
-          <li><h3>Simulacros, corrección y clases individuales</h3><span className="valor">Cuando lo necesites</span><p>Rendí con tiempo y una profe corrige tu simulacro, o reservá una hora en vivo solo para vos.</p></li>
-          <li><h3>Programa completo de 10 semanas</h3><span className="valor">Todo incluido</span><p>Material, corrección semanal, clase grupal en vivo y simulacros.</p></li>
+          <li><h3>Trabajos prácticos, corrección y clases individuales</h3><span className="valor">Cuando lo necesites</span><p>Rendí con tiempo y una profe corrige tu trabajo práctico, o reservá una hora en vivo solo para vos.</p></li>
+          <li><h3>Programa completo de 10 semanas</h3><span className="valor">Todo incluido</span><p>Material, corrección semanal, clase grupal en vivo y trabajos prácticos.</p></li>
         </ol>
         <p style={{ marginTop: 16 }}><Link href="/temario">Ver el temario completo</Link> o <Link href="/tienda">ver precios</Link></p>
       </div>
