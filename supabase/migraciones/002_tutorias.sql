@@ -13,7 +13,7 @@ alter table productos add constraint productos_tipo_check
   check (tipo in ('pack','simulacros','plan','correccion','consultas','clase','programa','tutoria'));
 
 insert into productos (id, nombre, descripcion, tipo, unidades, precio_ars, precio_usd, orden)
-values ('tutoria', 'Clase individual en vivo (1 hora)', 'Una hora por videollamada con una profe, solo para vos: elegís el día y el tema.', 'tutoria', '{}', 15000, 12, 35)
+values ('tutoria', 'Clase individual en vivo (1 hora)', 'Una hora por videollamada con una profe, solo para vos: elegís el día y el tema.', 'tutoria', '{}', 19800, 12, 35)
 on conflict (id) do nothing;
 
 create table if not exists turnos (

@@ -252,3 +252,28 @@ button.enlace:hover { background: none; color: var(--verde-oscuro); }
 .tp-unidades input { width: auto; margin: 0; }
 fieldset { border: 0; padding: 0; margin: 0; }
 legend { font: 700 1.1rem var(--display); }
+
+/* Dibujos interactivos dentro del material */
+.inter { margin: 28px 0; background: #fff; border: 1px solid var(--linea); border-radius: 18px; padding: 18px 18px 16px; box-shadow: 0 1px 0 var(--cuadricula); }
+.inter figcaption { display: grid; gap: 4px; margin-bottom: 12px; }
+.inter figcaption strong { font: 800 1.12rem/1.25 var(--display); color: var(--verde-oscuro); }
+.inter figcaption span { color: var(--tinta-suave); font-size: .97rem; max-width: 70ch; }
+.inter-lienzo { border-radius: 12px; overflow: hidden; border: 1px solid var(--cuadricula); background: var(--papel); }
+.inter-lienzo svg { display: block; width: 100%; height: auto; user-select: none; -webkit-user-select: none; }
+.inter-controles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px 20px; margin-top: 14px; align-items: end; }
+.inter-desl label { display: flex; justify-content: space-between; gap: 8px; font-size: .92rem; color: var(--tinta-suave); }
+.inter-desl label b { color: var(--tinta); font-family: var(--display); }
+.inter input[type=range] { width: 100%; margin: 6px 0 0; padding: 0; border: 0; background: none; accent-color: var(--pizarron); height: 28px; box-shadow: none; }
+.inter input[type=range]:focus-visible { outline: 2px solid var(--vertice); outline-offset: 2px; }
+.inter-opciones { display: inline-flex; flex-wrap: wrap; border-radius: 10px; background: var(--verde-claro); padding: 3px; gap: 3px; }
+.inter-opciones button { background: transparent; color: var(--verde-oscuro); padding: 7px 12px; font-size: .88rem; border-radius: 8px; }
+.inter-opciones button:hover { background: #fff; color: var(--verde-oscuro); }
+.inter-opciones button.activo { background: var(--pizarron); color: #FFF7EC; }
+.inter-repro { display: flex; flex-wrap: wrap; gap: 8px; }
+.inter-repro button { padding: 9px 16px; font-size: .95rem; }
+.inter-repro button.sec { background: transparent; color: var(--pizarron); box-shadow: inset 0 0 0 1.5px var(--pizarron); }
+.inter-repro button.sec:hover { background: var(--verde-claro); }
+.inter-resultado { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; margin-top: 14px; padding: 10px 14px; border-radius: 12px; background: var(--vertice-claro); color: var(--tinta); font-size: .97rem; }
+.inter-resultado .formula { font: 700 1rem var(--display); color: var(--verde-oscuro); font-variant-numeric: tabular-nums; }
+.material .inter p { margin: 0; }
+.material .inter { background: var(--papel); }

@@ -5,6 +5,8 @@ import { UNIDADES, pesos } from '@/lib/unidades'
 import { temario } from '@/lib/temario'
 import { usuario } from '@/lib/supabase/server'
 import { cotizacion, aPesos } from '@/lib/precios'
+import Interactivo from '@/components/interactivos'
+import { CON_INTERACTIVO } from '@/lib/interactivos'
 
 export async function generateMetadata({ params }: { params: Promise<{ unidad: string }> }) {
   const c = (await params).unidad.toUpperCase()
@@ -51,6 +53,14 @@ export default async function TemarioUnidad({ params }: { params: Promise<{ unid
 
       <h2>{codigo === 'SIM' ? 'Qué incluye' : 'Temas'}</h2>
       <ol className="temas">{t.temas.map((x) => <li key={x}>{x}</li>)}</ol>
+
+      {CON_INTERACTIVO.includes(codigo) && (
+        <>
+          <h2>Probá uno de los dibujos del módulo</h2>
+          <p>Dentro del material hay dibujos que se mueven, para ver la idea antes de hacer cuentas.</p>
+          <Interactivo id={codigo} />
+        </>
+      )}
 
       {t.ficha && (
         <>

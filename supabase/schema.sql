@@ -157,7 +157,7 @@ create policy "ver propios o staff" on storage.objects for select
 
 -- Productos iniciales (precios PROVISORIOS en USD y en pesos; ajustarlos desde /admin) --
 insert into productos (id, nombre, descripcion, tipo, unidades, precio_ars, precio_usd, orden)
-select 'pack-' || lower(u), 'Pack ' || u || ' — ' || n, 'Teoría, ejercicios resueltos y práctica con respuestas.', 'pack', array[u], 5000, 4, 10 + o
+select 'pack-' || lower(u), 'Pack ' || u || ' — ' || n, 'Teoría, ejercicios resueltos y práctica con respuestas.', 'pack', array[u], 5000, 3, 10 + o
 from (values
   ('M1','Números reales',1),('M2','Expresiones algebraicas',2),('M3','Ecuaciones e inecuaciones',3),('M4','Funciones',4),
   ('M5','Exponenciales y logaritmos',5),('M6','Trigonometría',6),('M7','Geometría',7),('M8','Geometría analítica y vectores',8),
@@ -166,10 +166,10 @@ from (values
 ) as t(u, n, o);
 
 insert into productos (id, nombre, descripcion, tipo, unidades, precio_ars, precio_usd, orden) values
-  ('simulacros', 'Pack de trabajos prácticos', 'Tres trabajos prácticos de ingreso resueltos, con clave y criterios de puntaje.', 'simulacros', '{SIM}', 8000, 6, 30),
-  ('correccion', 'Corrección de un trabajo práctico', 'Subís tu trabajo práctico y una profe te devuelve por escrito dónde fallaste y qué repasar.', 'correccion', '{}', 12000, 10, 40),
+  ('simulacros', 'Pack de trabajos prácticos', 'Tres trabajos prácticos de ingreso resueltos, con clave y criterios de puntaje.', 'simulacros', '{SIM}', 9900, 6, 30),
+  ('correccion', 'Corrección de un trabajo práctico', 'Subís tu trabajo práctico y una profe te devuelve por escrito dónde fallaste y qué repasar.', 'correccion', '{}', 16500, 10, 40),
   ('programa', 'Programa completo de ingreso (10 semanas)', 'Todo el material, plan, corrección semanal, clase grupal en vivo y trabajos prácticos. Lo que ya pagaste se descuenta.', 'programa',
-   '{M1,M2,M3,M4,M5,M6,M7,M8,F1,F2,F3,F4,F5,F6,F7,F8,SIM}', 60000, 50, 1);
+   '{M1,M2,M3,M4,M5,M6,M7,M8,F1,F2,F3,F4,F5,F6,F7,F8,SIM}', 82300, 50, 1);
 
 -- Después de este archivo, ejecutar también los de supabase/migraciones/ en orden.
 
