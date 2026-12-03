@@ -1,5 +1,7 @@
 import Link from 'next/link'
 import HeroParabola from '@/components/HeroParabola'
+import Interactivo from '@/components/interactivos'
+import JuegosTarjetas from '@/components/JuegosTarjetas'
 import { MARCA } from '@/lib/marca'
 
 const FAQ = [
@@ -42,6 +44,18 @@ export default function Home() {
           <li><h3>Seguís tu plan</h3><p>Un plan semana a semana hasta tu examen, con material completo de las unidades que te cuestan.</p></li>
           <li><h3>Una profe te corrige</h3><p>Subís tus trabajos prácticos resueltos y te devuelve por escrito dónde fallaste y qué repasar.</p></li>
         </ol>
+      </div>
+
+      <div className="seccion">
+        <h2>Así se ve el material por dentro</h2>
+        <p className="prosa">Antes de las fórmulas, cada unidad tiene dibujos que se mueven para que veas la idea. Probá este: es la parábola que le da nombre a la academia.</p>
+        <Interactivo id="M3" />
+      </div>
+
+      <div className="seccion">
+        <h2>Practicá jugando</h2>
+        <p className="prosa">Juegos de uno o dos minutos con temas del ingreso. Gratis y sin registrarte.</p>
+        <JuegosTarjetas />
       </div>
 
       <div className="seccion">

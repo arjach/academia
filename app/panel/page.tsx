@@ -163,7 +163,7 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
       {unidades.some((u) => /^[MF]\d$/.test(u)) && (
         <p className="acciones-material">
           <Link href="/tp-online" className="btn">Hacer un trabajo práctico online</Link>
-          <span>Ocho ejercicios con reloj y nota. Para practicar una unidad, entrá a su material y tocá «Practicar».</span>
+          <span>Ocho ejercicios con reloj y nota. Para practicar una unidad, entrá a su material y tocá «Practicar». Y si querés un recreo, <Link href="/juegos">probá los juegos</Link>.</span>
         </p>
       )}
       <p><Link href="/material/RES">Resúmenes de todas las unidades (gratis)</Link></p>

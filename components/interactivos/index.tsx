@@ -1,6 +1,6 @@
 'use client'
-import { Intervalos, CuadradoBinomio, Cuadratica, Lineal, ExpLog, CirculoTrig, Pitagoras, SumaVectores } from './matematica'
-import { Componentes, Mruv, PlanoInclinado, EnergiaSkate, Presion, Mezcla, Circuito, Onda } from './fisica'
+import { Intervalos, CuadradoBinomio, Cuadratica, Lineal, ExpLog, CirculoTrig, Pitagoras, SumaVectores, Transformaciones } from './matematica'
+import { Componentes, Mruv, PlanoInclinado, EnergiaSkate, Presion, Mezcla, Circuito, Onda, Lente, TiroOblicuo } from './fisica'
 
 // Un interactivo por unidad. En el markdown se inserta con un bloque:
 // ```interactivo
@@ -23,6 +23,10 @@ export const INTERACTIVOS: Record<string, () => React.ReactElement> = {
   F6: Mezcla,
   F7: Circuito,
   F8: Onda,
+  // Segundos dibujos de las unidades más largas
+  M4B: Transformaciones,
+  F2B: () => <TiroOblicuo />,
+  F8B: Lente,
 }
 
 export default function Interactivo({ id }: { id: string }) {

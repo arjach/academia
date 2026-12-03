@@ -377,3 +377,56 @@ export function SumaVectores({ fisica = false }: { fisica?: boolean }) {
     </Figura>
   )
 }
+
+// M4 (segundo) — Transformaciones: y = a · f(x − h) + k
+const BASES: Record<string, { nombre: string; f: (x: number) => number }> = {
+  cuad: { nombre: 'x²', f: (x) => x * x },
+  abs: { nombre: '|x|', f: (x) => Math.abs(x) },
+  raiz: { nombre: '√x', f: (x) => (x >= 0 ? Math.sqrt(x) : NaN) },
+  cub: { nombre: 'x³', f: (x) => x ** 3 },
+}
+
+export function Transformaciones() {
+  const [base, setBase] = useState<'cuad' | 'abs' | 'raiz' | 'cub'>('cuad')
+  const [a, setA] = useState(1)
+  const [h, setH] = useState(2)
+  const [k, setK] = useState(-1)
+  const p = plano(600, 400, -6, 6, -4, 4)
+  const f = BASES[base].f
+  const n = BASES[base].nombre
+  const dentro = h === 0 ? 'x' : `(x ${h > 0 ? '−' : '+'} ${num(Math.abs(h))})`
+  const formula = `${a === 1 ? '' : a === -1 ? '−' : num(a) + ' · '}${n.replace('x', dentro)}${k === 0 ? '' : ` ${k > 0 ? '+' : '−'} ${num(Math.abs(k))}`}`
+  const movs = [
+    h !== 0 && `se corre ${num(Math.abs(h))} hacia la ${h > 0 ? 'derecha' : 'izquierda'}`,
+    k !== 0 && `${k > 0 ? 'sube' : 'baja'} ${num(Math.abs(k))}`,
+    a < 0 && 'se da vuelta (refleja sobre el eje x)',
+    Math.abs(a) > 1 && 'se estira hacia arriba (más angosta)',
+    Math.abs(a) < 1 && a !== 0 && 'se aplasta (más ancha)',
+  ].filter(Boolean) as string[]
+  return (
+    <Figura
+      titulo="Mover un gráfico sin hacer una sola cuenta"
+      consigna="Elegí una función y movela. Fijate el signo: (x − 2) corre el gráfico a la derecha, no a la izquierda."
+      controles={<>
+        <Opciones etiqueta="Función" valor={base} opciones={[['cuad', 'x²'], ['abs', '|x|'], ['raiz', '√x'], ['cub', 'x³']]} onChange={setBase} />
+        <Deslizador etiqueta="a (estira o da vuelta)" valor={a} min={-3} max={3} paso={0.5} onChange={(v) => setA(v === 0 ? (a > 0 ? -0.5 : 0.5) : v)} />
+        <Deslizador etiqueta="h (corre a los costados)" valor={h} min={-4} max={4} paso={0.5} onChange={setH} />
+        <Deslizador etiqueta="k (sube o baja)" valor={k} min={-3} max={3} paso={0.5} onChange={setK} />
+      </>}
+      resultado={<>
+        <span className="formula">y = {formula}</span>
+        <span>{movs.length ? `Respecto de y = ${n}: ${movs.join(', ')}.` : `Es la misma y = ${n}.`}</span>
+      </>}
+    >
+      <svg viewBox="0 0 600 400" role="img" aria-label={`Gráfico de y igual a ${formula}`}>
+        <Grilla p={p} />
+        <path d={curva(p, f, p.xmin, p.xmax, 400)} fill="none" stroke={C.eje} strokeWidth={3} strokeDasharray="7 6" />
+        <path d={curva(p, (x) => a * f(x - h) + k, p.xmin, p.xmax, 400)} fill="none" stroke={C.pizarron} strokeWidth={3.5} strokeLinecap="round" />
+        {(h !== 0 || k !== 0) && <Flecha x1={p.X(0)} y1={p.Y(0)} x2={p.X(h)} y2={p.Y(k)} color={C.verticeOsc} ancho={2.5} punta={9} />}
+        <circle cx={p.X(h)} cy={p.Y(k)} r={7} fill={C.vertice} stroke={C.oscuro} strokeWidth={2} />
+        <Etiqueta x={14} y={22} ancla="start" color={C.suave} tam={12}>original: y = {n}</Etiqueta>
+        <Etiqueta x={14} y={42} ancla="start" color={C.pizarron} tam={14}>y = {formula}</Etiqueta>
+      </svg>
+    </Figura>
+  )
+}

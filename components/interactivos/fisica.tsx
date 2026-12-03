@@ -528,3 +528,176 @@ export function Onda() {
     </Figura>
   )
 }
+
+// F8 (segundo) — Lente convergente: marcha de rayos e imagen
+export function Lente() {
+  const [f, setF] = useState(8)
+  const [dob, setDo] = useState(18)
+  const ho = 4
+  const s = 10 // px por cm
+  const L = 300
+  const eje = 175
+  const di = Math.abs(dob - f) < 1e-9 ? Infinity : 1 / (1 / f - 1 / dob)
+  const A = -di / dob
+  const hi = A * ho
+  const xo = L - dob * s
+  const yo = eje - ho * s
+  const xi = L + di * s
+  const yi = eje - hi * s
+  const virtual = Number.isFinite(di) && di < 0
+  // Recta por dos puntos evaluada en x.
+  const por = (x1: number, y1: number, x2: number, y2: number, x: number) => y1 + ((y2 - y1) * (x - x1)) / (x2 - x1)
+  const F1 = L - f * s
+  const F2 = L + f * s
+  const yF = por(xo, yo, F1, eje, L) // rayo por el foco: dónde toca la lente
+  return (
+    <Figura
+      titulo="Dónde se forma la imagen en una lente"
+      consigna="Acercá o alejá el objeto. Con tres rayos alcanza: el que entra paralelo sale por el foco, el del centro no se desvía y el que pasa por el foco sale paralelo."
+      controles={<>
+        <Deslizador etiqueta="Distancia focal f" valor={f} min={4} max={12} onChange={setF} unidad="cm" />
+        <Deslizador etiqueta="Distancia al objeto dₒ" valor={dob} min={2} max={28} onChange={setDo} unidad="cm" />
+      </>}
+      resultado={Number.isFinite(di) ? <>
+        <span className="formula">1/f = 1/dₒ + 1/dᵢ → dᵢ = {num(di, 1)} cm</span>
+        <span className="formula">A = −dᵢ/dₒ = {num(A)}</span>
+        <span>{virtual ? 'Imagen virtual, derecha y más grande (como una lupa).' : `Imagen real, invertida y ${Math.abs(A) > 1 ? 'más grande' : Math.abs(A) < 1 ? 'más chica' : 'del mismo tamaño'}.`}</span>
+      </> : <span>El objeto está justo en el foco: los rayos salen paralelos y no se forma imagen.</span>}
+    >
+      <svg viewBox="0 0 600 320" role="img" aria-label={`Lente de foco ${f} centímetros con objeto a ${dob} centímetros`}>
+        <rect width={600} height={320} fill={C.papel} />
+        <line x1={0} x2={600} y1={eje} y2={eje} stroke={C.eje} strokeWidth={1.5} />
+        <ellipse cx={L} cy={eje} rx={10} ry={120} fill={C.azulClaro} stroke={C.azul} strokeWidth={2} opacity={0.9} />
+        {[F1, F2].map((x, i) => (
+          <g key={i}>
+            <circle cx={x} cy={eje} r={4.5} fill={C.tinta} />
+            <text x={x} y={eje + 20} fontSize={12} textAnchor="middle" fill={C.suave} fontFamily="var(--display)" fontWeight={700}>{i ? 'F′' : 'F'}</text>
+          </g>
+        ))}
+        <g strokeWidth={2.2} fill="none" strokeLinecap="round">
+          {/* 1: paralelo → por F′ */}
+          <path d={`M${xo},${yo} L${L},${yo} L600,${por(L, yo, F2, eje, 600)}`} stroke={C.mal} />
+          {virtual && <line x1={L} y1={yo} x2={xi} y2={yi} stroke={C.mal} strokeDasharray="5 5" opacity={0.7} />}
+          {/* 2: por el centro */}
+          <path d={`M${xo},${yo} L600,${por(xo, yo, L, eje, 600)}`} stroke={C.pizarron} />
+          {virtual && <line x1={xo} y1={yo} x2={xi} y2={yi} stroke={C.pizarron} strokeDasharray="5 5" opacity={0.7} />}
+          {/* 3: por F → paralelo */}
+          {Math.abs(yF - eje) < 160 && <path d={`M${xo},${yo} L${L},${yF} L600,${yF}`} stroke={C.verticeOsc} />}
+          {virtual && Math.abs(yF - eje) < 160 && <line x1={L} y1={yF} x2={xi} y2={yF} stroke={C.verticeOsc} strokeDasharray="5 5" opacity={0.7} />}
+        </g>
+        <Flecha x1={xo} y1={eje} x2={xo} y2={yo} color={C.tinta} ancho={4} punta={11} />
+        <Etiqueta x={xo} y={yo - 10} color={C.tinta} tam={12}>objeto</Etiqueta>
+        {Number.isFinite(di) && xi > -20 && xi < 620 && Math.abs(hi * s) < 170 && (
+          <g opacity={virtual ? 0.75 : 1}>
+            <Flecha x1={xi} y1={eje} x2={xi} y2={yi} color={C.azul} ancho={4} punta={11} />
+            <Etiqueta x={xi} y={yi + (hi > 0 ? -10 : 20)} color={C.azul} tam={12}>{virtual ? 'imagen virtual' : 'imagen'}</Etiqueta>
+          </g>
+        )}
+        {Number.isFinite(di) && (xi > 620 || Math.abs(hi * s) >= 170) && <Etiqueta x={590} y={30} ancla="end" color={C.azul} tam={12}>la imagen queda fuera del dibujo</Etiqueta>}
+      </svg>
+    </Figura>
+  )
+}
+
+// F2 (segundo) — Tiro oblicuo, con modo juego: embocar la pelota en el aro
+export function TiroOblicuo({ juego = false }: { juego?: boolean }) {
+  const [modo, setModo] = useState<'explorar' | 'jugar'>(juego ? 'jugar' : 'explorar')
+  const [v0, setV0] = useState(20)
+  const [ang, setAng] = useState(45)
+  const [andando, setAndando] = useState(false)
+  const [t, setT] = useReloj(andando, 1.6)
+  const [blanco, setBlanco] = useState(48)
+  const [puntaje, setPuntaje] = useState({ aciertos: 0, tiros: 0, racha: 0, mejor: 0 })
+  const [aviso, setAviso] = useState<string | null>(null)
+  const th = rad(ang)
+  const vx = v0 * Math.cos(th)
+  const vy = v0 * Math.sin(th)
+  const tv = (2 * vy) / g
+  const R = vx * tv
+  const hmax = (vy * vy) / (2 * g)
+  const tt = Math.min(t, tv)
+  const k = 6.5
+  const X = (m: number) => 40 + m * k
+  const Y = (m: number) => 280 - m * k
+  const xNow = vx * tt
+  const yNow = vy * tt - (g * tt * tt) / 2
+  const jugando = modo === 'jugar'
+  const aterrizo = t >= tv
+  useEffect(() => {
+    if (!andando || !aterrizo) return
+    setAndando(false)
+    if (!jugando) return
+    const dif = R - blanco
+    const ok = Math.abs(dif) <= 2
+    setPuntaje((q) => {
+      const racha = ok ? q.racha + 1 : 0
+      return { aciertos: q.aciertos + (ok ? 1 : 0), tiros: q.tiros + 1, racha, mejor: Math.max(q.mejor, racha) }
+    })
+    setAviso(ok ? '¡Adentro!' : dif > 0 ? `Te pasaste por ${num(dif, 1)} m` : `Te faltaron ${num(-dif, 1)} m`)
+    if (ok) setTimeout(() => { setBlanco(15 + Math.round(Math.random() * 55)); setAviso(null); setT(0) }, 1300)
+  }, [andando, aterrizo]) // eslint-disable-line react-hooks/exhaustive-deps
+  const lanzar = () => { setAviso(null); setT(0); setAndando(true) }
+  const camino = (hasta: number) => {
+    let d = ''
+    for (let i = 0; i <= 60; i++) {
+      const s = (hasta * i) / 60
+      d += `${i ? 'L' : 'M'}${X(vx * s).toFixed(1)},${Y(vy * s - (g * s * s) / 2).toFixed(1)}`
+    }
+    return d
+  }
+  return (
+    <Figura
+      titulo={jugando ? 'Embocá la pelota' : 'Tiro oblicuo: hacia adelante parejo, hacia arriba frena'}
+      consigna={jugando ? 'Elegí velocidad y ángulo y lanzá. Tiene que caer a menos de 2 m del aro. Si embocás, el aro se mueve.' : 'Cambiá la velocidad y el ángulo y lanzá. La línea punteada es el camino que va a seguir: probá 30° y 60° con la misma velocidad.'}
+      controles={<>
+        {!juego && <Opciones etiqueta="Modo" valor={modo} opciones={[['explorar', 'Explorar'], ['jugar', 'Jugar a embocar']]} onChange={(m) => { setModo(m); setAndando(false); setT(0); setAviso(null) }} />}
+        <Deslizador etiqueta="Velocidad v₀" valor={v0} min={5} max={30} onChange={(n) => { setV0(n); if (!andando) setT(0) }} unidad="m/s" />
+        <Deslizador etiqueta="Ángulo" valor={ang} min={5} max={85} onChange={(n) => { setAng(n); if (!andando) setT(0) }} unidad="°" />
+        <div className="inter-repro"><button type="button" onClick={lanzar} disabled={andando}>Lanzar</button></div>
+      </>}
+      resultado={jugando ? <>
+        <span className="formula">Aciertos: {puntaje.aciertos} de {puntaje.tiros}</span>
+        <span className="formula">Racha: {puntaje.racha} (mejor {puntaje.mejor})</span>
+        <span>El aro está a {blanco} m.</span>
+        {aviso && <span className={aviso.startsWith('¡') ? 'chip ok' : 'chip mal'}>{aviso}</span>}
+      </> : <>
+        <span className="formula">alcance = v₀² · sen 2α / g = {num(R, 1)} m</span>
+        <span className="formula">altura máxima = {num(hmax, 1)} m</span>
+        <span className="formula">tiempo de vuelo = {num(tv, 2)} s</span>
+      </>}
+    >
+      <svg viewBox="0 0 600 320" role="img" aria-label={jugando ? `Aro a ${blanco} metros` : `Tiro con alcance ${num(R, 1)} metros`}>
+        <rect width={600} height={320} fill={C.papel} />
+        {Array.from({ length: 9 }, (_, i) => i * 10).map((m) => (
+          <g key={m}>
+            <line x1={X(m)} x2={X(m)} y1={10} y2={280} stroke={C.grilla} />
+            <text x={X(m)} y={298} fontSize={11} textAnchor="middle" fill={C.suave} fontFamily="var(--display)">{m} m</text>
+          </g>
+        ))}
+        <rect x={0} y={280} width={600} height={40} fill={C.verdeClaro} />
+        <line x1={0} x2={600} y1={280} y2={280} stroke={C.pizarron} strokeWidth={2.5} />
+        {!jugando && <path d={camino(tv)} fill="none" stroke={C.eje} strokeWidth={2} strokeDasharray="5 6" />}
+        {!jugando && (
+          <g>
+            <line x1={X(R / 2)} x2={X(R / 2)} y1={280} y2={Y(hmax)} stroke={C.verticeOsc} strokeDasharray="3 4" />
+            <Etiqueta x={X(R / 2) + 6} y={Y(hmax) - 8} ancla="start" color={C.verticeOsc} tam={11}>{num(hmax, 1)} m</Etiqueta>
+          </g>
+        )}
+        {jugando && (
+          <g transform={`translate(${X(blanco)},280)`}>
+            <rect x={-2 * k} y={-6} width={4 * k} height={6} fill={C.amarilloClaro} />
+            <line x1={0} x2={0} y1={0} y2={-58} stroke={C.suave} strokeWidth={3} />
+            <ellipse cx={0} cy={-6} rx={2 * k} ry={4} fill="none" stroke={C.mal} strokeWidth={3} />
+            <text y={-64} textAnchor="middle" fontSize={11} fill={C.suave} fontFamily="var(--display)" fontWeight={700}>{blanco} m</text>
+          </g>
+        )}
+        <path d={camino(tt)} fill="none" stroke={C.mal} strokeWidth={3} strokeLinecap="round" />
+        <g transform={`translate(${X(0)},280) rotate(${-ang})`}>
+          <rect x={0} y={-6} width={34} height={12} rx={4} fill={C.pizarron} />
+        </g>
+        <circle cx={X(0)} cy={280} r={10} fill={C.oscuro} />
+        {(andando || t > 0) && <circle cx={X(xNow)} cy={Y(yNow)} r={7} fill={C.vertice} stroke={C.oscuro} strokeWidth={2} />}
+      </svg>
+    </Figura>
+  )
+}
