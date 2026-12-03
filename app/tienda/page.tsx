@@ -55,7 +55,7 @@ export default async function Tienda({ searchParams }: { searchParams: Promise<{
       )}
 
       <h2>Packs por unidad</h2>
-      <p className="nota">Teoría, ejercicios resueltos paso a paso y práctica con respuestas. {marcadas.length > 0 && 'Resaltamos los que te recomienda tu diagnóstico.'}</p>
+      <p className="nota">Teoría, ejercicios resueltos paso a paso y práctica con corrección al instante. {marcadas.length > 0 && 'Resaltamos los que te recomienda tu diagnóstico.'}</p>
       <div className="lista-packs">
         {(['M', 'F'] as const).map((area) => (
           <div key={area}>

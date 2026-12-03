@@ -49,7 +49,7 @@ export default function Home() {
         <p className="prosa">Cada escalón se puede comprar suelto. Si después pasás al programa completo, lo que pagaste se descuenta.</p>
         <ol className="escalera">
           <li><h3>Diagnóstico</h3><span className="valor">Gratis</span><p>Resultado por unidad, explicación de cada error y plan de estudio.</p></li>
-          <li><h3>Packs por unidad</h3><span className="valor">Desde un pack</span><p>Teoría clara, ejercicios resueltos paso a paso y práctica con respuestas.</p></li>
+          <li><h3>Packs por unidad</h3><span className="valor">Desde un pack</span><p>Teoría clara, ejercicios resueltos paso a paso y práctica con corrección al instante.</p></li>
           <li><h3>Trabajos prácticos, corrección y clases individuales</h3><span className="valor">Cuando lo necesites</span><p>Rendí con tiempo y una profe corrige tu trabajo práctico, o reservá una hora en vivo solo para vos.</p></li>
           <li><h3>Programa completo de 10 semanas</h3><span className="valor">Todo incluido</span><p>Material, corrección semanal, clase grupal en vivo y trabajos prácticos.</p></li>
         </ol>
