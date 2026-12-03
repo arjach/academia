@@ -5,6 +5,10 @@ const PRIVADAS = ['/panel', '/material', '/entregas', '/profe', '/admin']
 
 export async function middleware(req: NextRequest) {
   let res = NextResponse.next({ request: req })
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+    console.error('Faltan NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_ANON_KEY: cargarlas en Vercel y volver a desplegar')
+    return res
+  }
   const s = createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
     cookies: {
       getAll: () => req.cookies.getAll(),
@@ -15,7 +19,13 @@ export async function middleware(req: NextRequest) {
       },
     },
   })
-  const { data: { user } } = await s.auth.getUser()
+  let user = null
+  try {
+    user = (await s.auth.getUser()).data.user
+  } catch (e) {
+    console.error('Supabase no respondió en el middleware', e)
+    return res
+  }
   if (!user && PRIVADAS.some((p) => req.nextUrl.pathname.startsWith(p))) {
     const url = req.nextUrl.clone()
     url.pathname = '/login'
