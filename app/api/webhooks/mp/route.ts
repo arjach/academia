@@ -1,0 +1,34 @@
+import { NextResponse } from 'next/server'
+import { sbAdmin } from '@/lib/supabase/server'
+import { obtenerPago, firmaValida } from '@/lib/mp'
+
+// Mercado Pago avisa acá cada cambio de un pago. Se valida la firma y se
+// vuelve a leer el pago desde la API antes de dar acceso.
+export async function POST(req: Request) {
+  const url = new URL(req.url)
+  const body = await req.json().catch(() => ({}))
+  const tipo = body.type ?? url.searchParams.get('type')
+  const dataId = String(body.data?.id ?? url.searchParams.get('data.id') ?? '')
+  if (tipo !== 'payment' || !dataId) return NextResponse.json({ ignorado: true })
+
+  if (!firmaValida(req.headers.get('x-signature'), req.headers.get('x-request-id'), dataId)) {
+    return NextResponse.json({ error: 'firma inválida' }, { status: 401 })
+  }
+
+  const pago = await obtenerPago(dataId)
+  const admin = sbAdmin()
+  const { data: compra } = await admin.from('compras').select('*, productos(*)').eq('id', pago.external_reference).single()
+  if (!compra || compra.estado === 'aprobada') return NextResponse.json({ ok: true })
+
+  if (pago.status === 'approved') {
+    if (Math.round(pago.transaction_amount) < compra.monto_ars) return NextResponse.json({ error: 'monto distinto' }, { status: 400 })
+    await admin.from('compras').update({ estado: 'aprobada', mp_payment_id: String(pago.id) }).eq('id', compra.id)
+    const unidades: string[] = compra.productos?.unidades ?? []
+    if (unidades.length) {
+      await admin.from('accesos').upsert(unidades.map((u) => ({ user_id: compra.user_id, unidad: u })), { ignoreDuplicates: true })
+    }
+  } else if (['rejected', 'cancelled'].includes(pago.status)) {
+    await admin.from('compras').update({ estado: 'rechazada', mp_payment_id: String(pago.id) }).eq('id', compra.id)
+  }
+  return NextResponse.json({ ok: true })
+}

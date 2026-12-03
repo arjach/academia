@@ -1,0 +1,18 @@
+[
+  { "id": "m1", "unidad": "M1", "enunciado": "¿Cuánto da (−2)³ + √16?", "opciones": ["−4", "4", "−12", "12"], "correcta": 0 },
+  { "id": "m2", "unidad": "M2", "enunciado": "Factorizá x² − 9.", "opciones": ["(x − 9)(x + 1)", "(x − 3)²", "(x − 3)(x + 3)", "(x + 3)²"], "correcta": 2 },
+  { "id": "m3", "unidad": "M3", "enunciado": "Resolvé 2x − 5 = 7.", "opciones": ["x = 1", "x = 6", "x = −6", "x = 12"], "correcta": 1 },
+  { "id": "m4", "unidad": "M4", "enunciado": "¿Cuál es la pendiente de la recta que pasa por (1, 2) y (3, 8)?", "opciones": ["2", "3", "6", "1/3"], "correcta": 1 },
+  { "id": "m5", "unidad": "M5", "enunciado": "¿Cuánto vale log₂ 32?", "opciones": ["4", "5", "16", "6"], "correcta": 1 },
+  { "id": "m6", "unidad": "M6", "enunciado": "¿Cuánto vale sen 30°?", "opciones": ["√3/2", "1", "1/2", "√2/2"], "correcta": 2 },
+  { "id": "m7", "unidad": "M7", "enunciado": "Área de un triángulo de base 10 cm y altura 6 cm.", "opciones": ["60 cm²", "16 cm²", "30 cm²", "15 cm²"], "correcta": 2 },
+  { "id": "m8", "unidad": "M8", "enunciado": "Distancia entre los puntos (0, 0) y (3, 4).", "opciones": ["7", "5", "25", "√7"], "correcta": 1 },
+  { "id": "f1", "unidad": "F1", "enunciado": "Módulo del vector (6, 8).", "opciones": ["14", "10", "48", "100"], "correcta": 1 },
+  { "id": "f2", "unidad": "F2", "enunciado": "Un auto parte del reposo con a = 2 m/s². ¿Qué velocidad tiene a los 5 s?", "opciones": ["10 m/s", "2,5 m/s", "25 m/s", "7 m/s"], "correcta": 0 },
+  { "id": "f3", "unidad": "F3", "enunciado": "¿Qué fuerza neta acelera un cuerpo de 4 kg a 3 m/s²?", "opciones": ["7 N", "0,75 N", "12 N", "1,33 N"], "correcta": 2 },
+  { "id": "f4", "unidad": "F4", "enunciado": "Energía cinética de un cuerpo de 2 kg a 3 m/s.", "opciones": ["6 J", "9 J", "18 J", "3 J"], "correcta": 1 },
+  { "id": "f5", "unidad": "F5", "enunciado": "Presión del agua a 2 m de profundidad (ρ = 1000 kg/m³, g = 10 m/s²), sin contar la atmosférica.", "opciones": ["2000 Pa", "200 Pa", "20 000 Pa", "5000 Pa"], "correcta": 2 },
+  { "id": "f6", "unidad": "F6", "enunciado": "Calor para subir 10 °C la temperatura de 1 kg de agua (c = 1 cal/g°C).", "opciones": ["10 cal", "100 cal", "1000 cal", "10 000 cal"], "correcta": 3 },
+  { "id": "f7", "unidad": "F7", "enunciado": "Corriente en una resistencia de 4 Ω conectada a 12 V.", "opciones": ["48 A", "3 A", "0,33 A", "16 A"], "correcta": 1 },
+  { "id": "f8", "unidad": "F8", "enunciado": "Frecuencia de una onda con v = 340 m/s y λ = 2 m.", "opciones": ["680 Hz", "170 Hz", "342 Hz", "0,006 Hz"], "correcta": 1 }
+]

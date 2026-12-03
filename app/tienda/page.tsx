@@ -1,0 +1,80 @@
+import Link from 'next/link'
+import { usuario, saldoAcumulado, precioPrograma } from '@/lib/supabase/server'
+import { pesos } from '@/lib/unidades'
+
+type Producto = { id: string; nombre: string; descripcion: string; tipo: string; unidades: string[]; precio_ars: number }
+
+export default async function Tienda({ searchParams }: { searchParams: Promise<{ unidades?: string; pago?: string }> }) {
+  const q = await searchParams
+  const marcadas = (q.unidades ?? '').split(',').filter(Boolean)
+  const { s, user } = await usuario()
+  const { data } = await s.from('productos').select('*').eq('activo', true).order('orden')
+  const productos = (data ?? []) as Producto[]
+
+  let saldo = 0
+  let tengo = new Set<string>()
+  if (user) {
+    saldo = await saldoAcumulado(user.id)
+    const { data: acc } = await s.from('accesos').select('unidad').eq('user_id', user.id)
+    tengo = new Set((acc ?? []).map((a) => a.unidad))
+  }
+
+  const Comprar = ({ p }: { p: Producto }) => {
+    if (!user) return <Link className="btn" href="/login?next=/tienda">Entrá para comprar</Link>
+    if (p.tipo === 'pack' && p.unidades.every((u) => tengo.has(u))) return <span className="ok">Ya lo tenés</span>
+    return (
+      <form action="/api/checkout" method="post">
+        <input type="hidden" name="producto_id" value={p.id} />
+        <button>Comprar</button>
+      </form>
+    )
+  }
+
+  const programa = productos.find((p) => p.tipo === 'programa')
+  const packs = productos.filter((p) => p.tipo === 'pack')
+  const otros = productos.filter((p) => p.tipo !== 'pack' && p.tipo !== 'programa')
+
+  return (
+    <main>
+      <h1>Tienda</h1>
+      {q.pago === 'error' && <p className="card mal">El pago no se completó. Podés intentar de nuevo.</p>}
+      {saldo > 0 && <p className="card">Tenés {pesos(saldo)} acumulados que se descuentan del programa completo.</p>}
+
+      {programa && (
+        <div className="card destacado">
+          <h2>{programa.nombre}</h2>
+          <p>{programa.descripcion}</p>
+          <p>
+            {saldo > 0 && <span className="tachado">{pesos(programa.precio_ars)}</span>}
+            <span className="precio">{pesos(precioPrograma(programa.precio_ars, saldo))}</span>
+          </p>
+          <Comprar p={programa} />
+        </div>
+      )}
+
+      <h2>Packs por unidad</h2>
+      <div className="grid">
+        {[...packs].sort((a, b) => Number(marcadas.includes(b.unidades[0])) - Number(marcadas.includes(a.unidades[0]))).map((p) => (
+          <div key={p.id} className={'card' + (marcadas.includes(p.unidades[0]) ? ' destacado' : '')}>
+            <h3>{p.nombre}</h3>
+            {marcadas.includes(p.unidades[0]) && <p className="chip">Recomendado por tu diagnóstico</p>}
+            <p className="precio">{pesos(p.precio_ars)}</p>
+            <Comprar p={p} />
+          </div>
+        ))}
+      </div>
+
+      <h2>Simulacros y corrección</h2>
+      <div className="grid">
+        {otros.map((p) => (
+          <div key={p.id} className="card">
+            <h3>{p.nombre}</h3>
+            <p>{p.descripcion}</p>
+            <p className="precio">{pesos(p.precio_ars)}</p>
+            <Comprar p={p} />
+          </div>
+        ))}
+      </div>
+    </main>
+  )
+}

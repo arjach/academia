@@ -1,0 +1,128 @@
+import { redirect } from 'next/navigation'
+import { revalidatePath } from 'next/cache'
+import { usuario } from '@/lib/supabase/server'
+import { pesos } from '@/lib/unidades'
+
+async function esAdmin() {
+  const u = await usuario()
+  return u.perfil?.rol === 'admin' ? u.s : null
+}
+
+async function guardarPrecio(form: FormData) {
+  'use server'
+  const s = await esAdmin()
+  if (!s) return
+  await s.from('productos').update({
+    precio_ars: Number(form.get('precio')),
+    activo: form.get('activo') === 'on',
+  }).eq('id', String(form.get('id')))
+  revalidatePath('/admin')
+}
+
+async function nuevaClase(form: FormData) {
+  'use server'
+  const s = await esAdmin()
+  if (!s) return
+  await s.from('clases').insert({
+    titulo: String(form.get('titulo')),
+    fecha: new Date(String(form.get('fecha')) + '-03:00').toISOString(),
+    link: String(form.get('link') ?? '') || null,
+  })
+  revalidatePath('/admin')
+}
+
+async function cargarGrabacion(form: FormData) {
+  'use server'
+  const s = await esAdmin()
+  if (!s) return
+  await s.from('clases').update({ grabacion: String(form.get('grabacion')) || null }).eq('id', String(form.get('id')))
+  revalidatePath('/admin')
+}
+
+export default async function Admin() {
+  const s = await esAdmin()
+  if (!s) redirect('/panel')
+
+  const [{ count: diagnosticos }, { data: compras }, { data: productos }, { data: correcciones }, { data: clases }] = await Promise.all([
+    s.from('diagnosticos').select('*', { count: 'exact', head: true }),
+    s.from('compras').select('*, productos(nombre, tipo), profiles(nombre)').order('created_at', { ascending: false }),
+    s.from('productos').select('*').order('orden'),
+    s.from('correcciones').select('minutos, profiles(nombre)'),
+    s.from('clases').select('*').order('fecha', { ascending: false }).limit(10),
+  ])
+  const aprobadas = (compras ?? []).filter((c) => c.estado === 'aprobada')
+  const ingresos = aprobadas.reduce((t, c) => t + c.monto_ars, 0)
+  const compradores = new Set(aprobadas.map((c) => c.user_id)).size
+  const enPrograma = new Set(aprobadas.filter((c) => c.productos?.tipo === 'programa').map((c) => c.user_id)).size
+
+  const minutosPorProfe: Record<string, number> = {}
+  for (const c of correcciones ?? []) {
+    const nombre = (c.profiles as { nombre?: string } | null)?.nombre ?? '—'
+    minutosPorProfe[nombre] = (minutosPorProfe[nombre] ?? 0) + (c.minutos ?? 0)
+  }
+
+  return (
+    <main>
+      <h1>Administración</h1>
+      <div className="grid">
+        <div className="card"><p>Ingresos aprobados</p><p className="precio">{pesos(ingresos)}</p></div>
+        <div className="card"><p>Embudo</p><p><b>{diagnosticos ?? 0}</b> diagnósticos → <b>{compradores}</b> compraron → <b>{enPrograma}</b> en el programa</p></div>
+        <div className="card"><p>Minutos de corrección</p>{Object.entries(minutosPorProfe).map(([n, m]) => <p key={n}>{n}: {m} min</p>)}</div>
+      </div>
+
+      <h2>Precios</h2>
+      <table>
+        <thead><tr><th>Producto</th><th>Precio (ARS)</th><th>Activo</th><th></th></tr></thead>
+        <tbody>
+          {(productos ?? []).map((p) => (
+            <tr key={p.id}>
+              <td>{p.nombre}</td>
+              <td colSpan={3}>
+                <form action={guardarPrecio} style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                  <input type="hidden" name="id" value={p.id} />
+                  <input name="precio" type="number" defaultValue={p.precio_ars} style={{ width: 120, margin: 0 }} />
+                  <input name="activo" type="checkbox" defaultChecked={p.activo} style={{ width: 'auto', margin: 0 }} />
+                  <button>Guardar</button>
+                </form>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <h2>Clases en vivo</h2>
+      <form action={nuevaClase} className="card">
+        <div className="grid">
+          <div><label>Título</label><input name="titulo" required placeholder="Repaso M4 — Funciones" /></div>
+          <div><label>Fecha y hora (Argentina)</label><input name="fecha" type="datetime-local" required /></div>
+          <div><label>Link de Meet o Zoom</label><input name="link" /></div>
+        </div>
+        <button>Agregar clase</button>
+      </form>
+      {(clases ?? []).map((c) => (
+        <form key={c.id} action={cargarGrabacion} className="card" style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+          <span style={{ flex: 1 }}>{new Date(c.fecha).toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' })} — {c.titulo}</span>
+          <input type="hidden" name="id" value={c.id} />
+          <input name="grabacion" defaultValue={c.grabacion ?? ''} placeholder="Link de la grabación" style={{ flex: 2, margin: 0 }} />
+          <button>Guardar</button>
+        </form>
+      ))}
+
+      <h2>Últimas compras</h2>
+      <table>
+        <thead><tr><th>Fecha</th><th>Alumno</th><th>Producto</th><th>Monto</th><th>Estado</th></tr></thead>
+        <tbody>
+          {(compras ?? []).slice(0, 50).map((c) => (
+            <tr key={c.id}>
+              <td>{new Date(c.created_at).toLocaleDateString('es-AR')}</td>
+              <td>{c.profiles?.nombre}</td>
+              <td>{c.productos?.nombre}</td>
+              <td>{pesos(c.monto_ars)}</td>
+              <td className={c.estado === 'aprobada' ? 'ok' : c.estado === 'rechazada' ? 'mal' : ''}>{c.estado}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </main>
+  )
+}
