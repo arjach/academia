@@ -2,6 +2,10 @@ import Link from 'next/link'
 import HeroParabola from '@/components/HeroParabola'
 import Interactivo from '@/components/interactivos'
 import JuegosTarjetas from '@/components/JuegosTarjetas'
+import Profes from '@/components/Profes'
+import { profesPublicas } from '@/lib/profes'
+import { proximaClaseAbierta } from '@/lib/clases-abiertas'
+import { fechaHora } from '@/lib/fecha'
 import { MARCA } from '@/lib/marca'
 
 const FAQ = [
@@ -15,7 +19,10 @@ const FAQ = [
   ['¿Tengo que estar en Bahía Blanca?', 'No, es todo online. Solo necesitás celular o computadora.'],
 ]
 
-export default function Home() {
+export const revalidate = 300
+
+export default async function Home() {
+  const [profes, clase] = await Promise.all([profesPublicas(), proximaClaseAbierta()])
   return (
     <>
       <section className="hero cuadricula">
@@ -29,6 +36,16 @@ export default function Home() {
           <HeroParabola />
         </div>
       </section>
+
+      {clase && (
+        <div className="seccion">
+          <Link href="/clase-gratis" className="aviso-clase">
+            <span className="aviso-etiqueta">Clase abierta gratis</span>
+            <strong>{clase.titulo}</strong>
+            <span>{fechaHora(clase.inicio)} · por videollamada · anotate</span>
+          </Link>
+        </div>
+      )}
 
       <div className="seccion prosa">
         <h2>El problema no es estudiar poco</h2>
@@ -87,6 +104,8 @@ export default function Home() {
           corrigen las entregas y dan las clases en vivo. Cada devolución es personal: qué hiciste bien, dónde está el error y qué
           ejercicios hacer después.
         </p>
+        <Profes profes={profes} />
+        <p>¿Preferís estudiar acompañado? Hay <Link href="/grupos-de-estudio">grupos de estudio de 4 a 6 alumnos</Link> con una profe fija, y una <Link href="/clase-gratis">clase abierta gratis</Link> por mes.</p>
       </div>
 
       <div className="seccion faq">

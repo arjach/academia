@@ -6,6 +6,8 @@ import { usuario, sbAdmin } from '@/lib/supabase/server'
 import { enviarMail, link } from '@/lib/mail'
 import { fechaHora, soloFecha, desdeFormulario } from '@/lib/fecha'
 import { RESPUESTAS_CHECKIN, type RespuestaCheckin } from '@/lib/seguimiento'
+import { ClasesAbiertasProfe, GruposProfe, VideosProfe } from '@/components/profe/SeccionesProfe'
+import { MATERIAS } from '@/lib/profes'
 
 async function corregir(form: FormData) {
   'use server'
@@ -62,6 +64,7 @@ async function guardarPerfil(form: FormData) {
     whatsapp: String(form.get('whatsapp') ?? '').trim() || null,
     bio: String(form.get('bio') ?? '').trim().slice(0, 300) || null,
     foto_url: String(form.get('foto_url') ?? '') || null,
+    materia: ['matematica', 'fisica', 'ambas'].includes(String(form.get('materia'))) ? String(form.get('materia')) : null,
   }).eq('id', user.id)
   revalidatePath('/profe')
 }
@@ -72,13 +75,15 @@ async function publicarTurnos(form: FormData) {
   if (!user || !perfil || perfil.rol === 'alumno') return
   const inicio = new Date(desdeFormulario(String(form.get('dia')), String(form.get('hora'))))
   const semanas = Math.min(12, Math.max(1, Number(form.get('semanas')) || 1))
-  const duracion = Math.min(180, Math.max(15, Number(form.get('duracion')) || 60))
+  const bienvenida = form.get('tipo') === 'bienvenida'
+  const duracion = bienvenida ? 15 : Math.min(180, Math.max(15, Number(form.get('duracion')) || 60))
   const linkClase = String(form.get('link') ?? '').trim() || null
   const filas = Array.from({ length: semanas }, (_, i) => ({
     profe_id: user.id,
     inicio: new Date(inicio.getTime() + i * 7 * 864e5).toISOString(),
     duracion_min: duracion,
     link: linkClase,
+    tipo: bienvenida ? 'bienvenida' : 'clase',
   })).filter((f) => new Date(f.inicio).getTime() > Date.now())
   if (filas.length) await s.from('turnos').insert(filas)
   revalidatePath('/profe')
@@ -236,6 +241,7 @@ export default async function Profe() {
             </select>
           </div>
         </div>
+        <label className="check"><input type="checkbox" name="tipo" value="bienvenida" /> Es para entrevistas de bienvenida (15 minutos, gratis para quien compra el programa)</label>
         <label htmlFor="link">Link de Meet o Zoom (opcional, se lo mandamos al alumno al reservar)</label>
         <input id="link" name="link" type="url" placeholder="https://meet.google.com/abc-defg-hij" />
         <button>Publicar turno</button>
@@ -249,7 +255,7 @@ export default async function Profe() {
                 const a = t.alumno_id ? reservados?.find((r) => r.id === t.alumno_id) : null
                 return (
                   <tr key={t.id}>
-                    <td style={{ textTransform: 'capitalize' }}>{fechaHora(t.inicio)}<br /><span className="nota">{t.duracion_min} min</span></td>
+                    <td style={{ textTransform: 'capitalize' }}>{fechaHora(t.inicio)}<br /><span className="nota">{t.duracion_min} min</span>{t.tipo === 'bienvenida' && <><br /><span className="chip fuerte">Bienvenida</span></>}</td>
                     <td>{a ? <><b>{a.nombre}</b>{a.whatsapp && <><br /><a href={wa(a.whatsapp)}>WhatsApp {a.whatsapp}</a></>}<br /><span className="nota">{t.tema || 'Sin tema indicado'}</span></> : <span className="chip">Libre</span>}</td>
                     <td>
                       <form action={cambiarLink} style={{ display: 'flex', gap: 6 }}>
@@ -267,15 +273,26 @@ export default async function Profe() {
         </div>
       )}
 
+      <GruposProfe userId={user.id} esAdmin={esAdmin} />
+
+      <ClasesAbiertasProfe />
+
+      <VideosProfe userId={user.id} />
+
       <h2>Mi perfil</h2>
       <form action={guardarPerfil} className="card">
-        <p style={{ marginTop: 0 }}>Tus alumnos ven tu foto, tu nombre y esta presentación en su panel, con un botón para escribirte por WhatsApp.</p>
+        <p style={{ marginTop: 0 }}>Tu foto, tu nombre y esta presentación aparecen en el inicio de la página, en las unidades de tu materia y en el panel de tus alumnos.</p>
         <label>Foto</label>
         <SubirFoto userId={user.id} actual={perfil.foto_url} />
         <div className="grid">
           <div><label htmlFor="p-nombre">Nombre</label><input id="p-nombre" name="nombre" defaultValue={perfil.nombre ?? ''} /></div>
           <div><label htmlFor="p-wa">WhatsApp</label><input id="p-wa" name="whatsapp" defaultValue={perfil.whatsapp ?? ''} placeholder="291 555 1234" /></div>
         </div>
+        <label htmlFor="p-materia">Qué enseñás (se muestra en cada unidad de esa materia)</label>
+        <select id="p-materia" name="materia" defaultValue={(perfil as any).materia ?? ''}>
+          <option value="">Sin indicar</option>
+          {Object.entries(MATERIAS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+        </select>
         <label htmlFor="p-bio">Presentación corta</label>
         <textarea id="p-bio" name="bio" rows={3} maxLength={300} defaultValue={perfil.bio ?? ''} placeholder="Profe de matemática hace 20 años. Me encanta cuando algo que parecía imposible sale." />
         <button>Guardar perfil</button>

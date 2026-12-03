@@ -1,10 +1,12 @@
+import { misGrupos } from '@/lib/grupos-estudio'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
 import PlanTabla from '@/components/PlanTabla'
 import ParabolaAvance from '@/components/ParabolaAvance'
 import { armarPlan, semanasHasta, type Resultado } from '@/lib/plan'
-import { fechaCorta, soloFecha } from '@/lib/fecha'
+import { fechaCorta, fechaHora, soloFecha } from '@/lib/fecha'
+import { enviarMail, link } from '@/lib/mail'
 import { usuario, saldoAcumulado, sbAdmin } from '@/lib/supabase/server'
 import { registrarActividad, RESPUESTAS_CHECKIN, type RespuestaCheckin } from '@/lib/seguimiento'
 import { UNIDADES, pesos } from '@/lib/unidades'
@@ -46,6 +48,21 @@ async function checkin(form: FormData) {
 type Correccion = { id: string; comentario: string; nota: string | null; puntaje: number | null; audio_path: string | null }
 type Entrega = { id: string; titulo: string; unidad: string | null; estado: string; correcciones: Correccion[] }
 
+async function reservarBienvenida(form: FormData) {
+  'use server'
+  const { s, user, perfil } = await usuario()
+  if (!user) return
+  const turno = String(form.get('turno'))
+  const { error } = await s.rpc('reservar_bienvenida', { turno })
+  if (error) return
+  const { data: t } = await sbAdmin().from('turnos').select('profe_id, inicio').eq('id', turno).single()
+  if (t) {
+    const { data: pr } = await sbAdmin().auth.admin.getUserById(t.profe_id)
+    await enviarMail(pr.user?.email, `Entrevista de bienvenida: ${perfil?.nombre ?? 'alumno nuevo'}`, `<p>${perfil?.nombre ?? 'Un alumno nuevo'} reservó su entrevista de bienvenida para el ${fechaHora(t.inicio)}.</p>${link('/profe', 'Ver mis turnos')}`)
+  }
+  revalidatePath('/panel')
+}
+
 export default async function Panel({ searchParams }: { searchParams: Promise<{ pago?: string }> }) {
   const q = await searchParams
   const { s, user, perfil } = await usuario()
@@ -68,6 +85,19 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
   ])
 
   const admin = sbAdmin()
+  // Entrevista de bienvenida: solo con el programa y si todavía no la reservó.
+  const { data: compraPrograma } = await admin.from('compras').select('id, productos!inner(tipo)').eq('user_id', user.id).eq('estado', 'aprobada').eq('productos.tipo', 'programa').limit(1).maybeSingle()
+  const { data: bienvenida } = compraPrograma
+    ? await admin.from('turnos').select('inicio, link').eq('alumno_id', user.id).eq('tipo', 'bienvenida').maybeSingle()
+    : { data: null }
+  let turnosBienvenida: { id: string; inicio: string }[] = []
+  if (compraPrograma && !bienvenida) {
+    let q = admin.from('turnos').select('id, inicio, profe_id').eq('tipo', 'bienvenida').is('alumno_id', null)
+      .gt('inicio', new Date(Date.now() + 3600e3).toISOString()).lt('inicio', new Date(Date.now() + 14 * 864e5).toISOString()).order('inicio').limit(12)
+    if (perfil?.profe_id) q = q.eq('profe_id', perfil.profe_id)
+    turnosBienvenida = (await q).data ?? []
+  }
+  const grupos = await misGrupos(user.id)
   const { data: profe } = perfil?.profe_id
     ? await admin.from('profiles').select('nombre, foto_url, bio, whatsapp').eq('id', perfil.profe_id).single()
     : { data: null }
@@ -198,6 +228,38 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
         </>
       ) : (
         <p>Hacé el <Link href="/diagnostico">diagnóstico</Link> y tu plan se arma solo según lo que te falta.</p>
+      )}
+
+      {compraPrograma && (
+        <section className="card bienvenida">
+          <h2 style={{ marginTop: 0 }}>Tu entrevista de bienvenida</h2>
+          {bienvenida ? (
+            <p>Reservada para el <b>{fechaHora(bienvenida.inicio)}</b>.{bienvenida.link && <> <a href={bienvenida.link} target="_blank" rel="noopener">Link de la videollamada</a>.</>}</p>
+          ) : turnosBienvenida.length ? (
+            <>
+              <p>15 minutos por videollamada con {profe?.nombre ?? 'tu profe'} para conocerte y ajustar tu plan. Elegí un horario:</p>
+              <div className="bienvenida-turnos">
+                {turnosBienvenida.map((t) => (
+                  <form key={t.id} action={reservarBienvenida}><input type="hidden" name="turno" value={t.id} /><button className="btn sec">{fechaHora(t.inicio)}</button></form>
+                ))}
+              </div>
+            </>
+          ) : (
+            <p>Tu profe va a publicar horarios para una charla de 15 minutos. Te avisamos por mail.</p>
+          )}
+        </section>
+      )}
+
+      {grupos.length > 0 && (
+        <>
+          <h2>Mis grupos</h2>
+          {grupos.map((g) => (
+            <div key={g.id} className="card">
+              <p style={{ margin: 0 }}><b>{g.nombre}</b> {g.tipo === 'maraton' && <span className="chip fuerte">Maratón</span>}<br />{g.horario}{g.profe?.nombre && <> · con {g.profe.nombre}</>}</p>
+              {g.link && <p style={{ marginBottom: 0 }}><a className="btn" href={g.link} target="_blank" rel="noopener">Entrar a la clase</a></p>}
+            </div>
+          ))}
+        </>
       )}
 
       <h2>Clases individuales</h2>

@@ -7,6 +7,9 @@ import { usuario } from '@/lib/supabase/server'
 import { cotizacion, aPesos } from '@/lib/precios'
 import Interactivo from '@/components/interactivos'
 import { CON_INTERACTIVO } from '@/lib/interactivos'
+import Profes from '@/components/Profes'
+import VideosUnidad from '@/components/VideosUnidad'
+import { profesPublicas, profesDeUnidad } from '@/lib/profes'
 
 export async function generateMetadata({ params }: { params: Promise<{ unidad: string }> }) {
   const c = (await params).unidad.toUpperCase()
@@ -17,6 +20,7 @@ export default async function TemarioUnidad({ params }: { params: Promise<{ unid
   const codigo = (await params).unidad.toUpperCase()
   if (!UNIDADES[codigo] || codigo === 'RES') notFound()
   const t = temario(codigo)
+  const explican = profesDeUnidad(await profesPublicas(), codigo)
   if (!t) notFound()
 
   const { s, user } = await usuario()
@@ -53,6 +57,9 @@ export default async function TemarioUnidad({ params }: { params: Promise<{ unid
 
       <h2>{codigo === 'SIM' ? 'Qué incluye' : 'Temas'}</h2>
       <ol className="temas">{t.temas.map((x) => <li key={x}>{x}</li>)}</ol>
+
+      {explican.length > 0 && <><h2>Quién te la explica</h2><Profes profes={explican} /></>}
+      <VideosUnidad unidad={codigo} max={1} />
 
       {CON_INTERACTIVO.includes(codigo) && (
         <>

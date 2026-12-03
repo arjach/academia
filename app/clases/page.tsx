@@ -59,7 +59,7 @@ export default async function Clases({ searchParams }: { searchParams: Promise<{
   const [{ data: creditos }, { data: mios }, { data: libres }] = await Promise.all([
     s.rpc('tutorias_disponibles', { uid: user.id }),
     s.from('turnos').select('*').eq('alumno_id', user.id).order('inicio', { ascending: false }),
-    s.from('turnos').select('*').is('alumno_id', null).gt('inicio', new Date(Date.now() + 2 * 3600e3).toISOString()).order('inicio').limit(60),
+    s.from('turnos').select('*').is('alumno_id', null).eq('tipo', 'clase').gt('inicio', new Date(Date.now() + 2 * 3600e3).toISOString()).order('inicio').limit(60),
   ])
   const ids = [...new Set([...(mios ?? []), ...(libres ?? [])].map((t: Turno) => t.profe_id))]
   const { data: profes } = ids.length ? await sbAdmin().from('profiles').select('id, nombre').in('id', ids) : { data: [] }

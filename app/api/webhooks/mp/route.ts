@@ -35,8 +35,19 @@ export async function POST(req: Request) {
     }
     await asignarProfeSiFalta(compra.user_id)
     const { data: u } = await admin.auth.admin.getUserById(compra.user_id)
+    const tipo = compra.productos?.tipo
+    const extra = tipo === 'programa' ? '<p>Lo primero: reservá tu entrevista de bienvenida de 15 minutos con tu profe, desde tu panel.</p>'
+      : tipo === 'grupo' || tipo === 'maraton' ? '<p>En tu panel vas a ver el horario y el link para entrar a las clases.</p>' : ''
     await enviarMail(u.user?.email, `Ya tenés: ${compra.productos?.nombre}`,
-      `<p>¡Gracias por tu compra! Ya está habilitado <b>${compra.productos?.nombre}</b>.</p>${link('/panel', 'Ir a mi panel')}`)
+      `<p>¡Gracias por tu compra! Ya está habilitado <b>${compra.productos?.nombre}</b>.</p>${extra}${link('/panel', 'Ir a mi panel')}`)
+    if (tipo === 'grupo' || tipo === 'maraton') {
+      const { data: g } = await admin.from('grupos_estudio').select('profe_id, nombre').eq('producto_id', compra.producto_id).single()
+      const { data: alumno } = await admin.from('profiles').select('nombre').eq('id', compra.user_id).single()
+      if (g) {
+        const { data: pr } = await admin.auth.admin.getUserById(g.profe_id)
+        await enviarMail(pr.user?.email, `Nuevo inscripto en ${g.nombre}`, `<p>${alumno?.nombre ?? 'Un alumno'} se inscribió en <b>${g.nombre}</b>.</p>${link('/profe#grupos', 'Ver el grupo')}`)
+      }
+    }
   } else if (['rejected', 'cancelled'].includes(pago.status)) {
     await admin.from('compras').update({ estado: 'rechazada', mp_payment_id: String(pago.id) }).eq('id', compra.id)
   }

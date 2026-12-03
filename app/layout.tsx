@@ -51,6 +51,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             {wa && <p><a href={wa}>Escribinos por WhatsApp</a></p>}
             <nav className="pie-links" aria-label="Más">
               <Link href="/curso-gratis">Curso gratis</Link>
+              <Link href="/clase-gratis">Clase abierta</Link>
+              <Link href="/grupos-de-estudio">Grupos de estudio</Link>
               <Link href="/juegos">Juegos</Link>
               <Link href="/grupos">Grupos y colegios</Link>
             </nav>

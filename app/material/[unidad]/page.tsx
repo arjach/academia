@@ -6,6 +6,9 @@ import { usuario } from '@/lib/supabase/server'
 import { leerUnidad } from '@/lib/contenido'
 import { registrarActividad } from '@/lib/seguimiento'
 import { UNIDADES } from '@/lib/unidades'
+import Profes from '@/components/Profes'
+import VideosUnidad from '@/components/VideosUnidad'
+import { profesPublicas, profesDeUnidad } from '@/lib/profes'
 
 async function marcar(form: FormData) {
   'use server'
@@ -41,6 +44,7 @@ export default async function Material({ params }: { params: Promise<{ unidad: s
   await registrarActividad(user.id)
 
   const md = leerUnidad(codigo)
+  const explican = profesDeUnidad(await profesPublicas(), codigo)
   const seMarca = /^[MF]\d$/.test(codigo) || codigo === 'SIM'
 
   return (
@@ -49,6 +53,8 @@ export default async function Material({ params }: { params: Promise<{ unidad: s
         <Link href="/panel">Volver a mi panel</Link>
         {/^[MF]\d$/.test(codigo) && <Link href={`/practica/${codigo}`} className="btn">Practicar con corrección al instante</Link>}
       </p>
+      {explican.length > 0 && <div className="explican"><span>Te acompañan en esta unidad</span><Profes profes={explican} compacto /></div>}
+      <VideosUnidad unidad={codigo} />
       <article className="material">
         {md ? <Md>{md}</Md> : <p>El material de esta unidad se está cargando.</p>}
       </article>

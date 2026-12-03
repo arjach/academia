@@ -373,3 +373,52 @@ legend { font: 700 1.1rem var(--display); }
 tr.apagado { opacity: .5; }
 .pie-links { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 10px; }
 .pie-links a { color: inherit; }
+
+/* Profes */
+.profes { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; margin: 16px 0; }
+.profe-tarjeta { margin: 0; display: grid; grid-template-columns: 64px 1fr; gap: 12px; align-items: start; background: #fff; border: 1px solid var(--linea); border-radius: 16px; padding: 14px; }
+.profe-tarjeta img, .profe-iniciales { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; }
+.profe-iniciales { display: grid; place-items: center; background: var(--verde-claro); color: var(--pizarron); font: 800 1.3rem var(--display); }
+.profe-tarjeta strong { display: block; font: 800 1.05rem var(--display); color: var(--verde-oscuro); }
+.profe-tarjeta span { font-size: .85rem; color: var(--pizarron); font-weight: 700; }
+.profe-tarjeta p { margin: 6px 0 0; font-size: .93rem; color: var(--tinta-suave); }
+.profes.compacto { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 0; }
+.profes.compacto .profe-tarjeta { grid-template-columns: 36px auto; align-items: center; padding: 6px 12px 6px 6px; border-radius: 999px; gap: 8px; }
+.profes.compacto img, .profes.compacto .profe-iniciales { width: 36px; height: 36px; font-size: .85rem; }
+.profes.compacto strong { font-size: .92rem; }
+.explican { margin: 0 0 16px; }
+.explican > span { font-size: .88rem; color: var(--tinta-suave); font-weight: 700; }
+.videos { margin: 0 0 20px; }
+.videos h2 { margin-top: 0; }
+.videos-grilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.video { margin: 0; }
+.video iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 12px; background: var(--tinta); }
+.video figcaption { font-size: .92rem; margin-top: 4px; }
+.lista-videos li { margin: 6px 0; }
+
+/* Clase abierta, grupos de estudio, bienvenida */
+.aviso-clase { display: grid; gap: 2px; background: var(--pizarron); color: #FFF7EC; border-radius: 16px; padding: 16px 20px; text-decoration: none; }
+.aviso-clase:hover { background: var(--pizarron-hover); color: #FFF7EC; }
+.aviso-clase strong { font: 800 1.2rem var(--display); }
+.aviso-clase .aviso-etiqueta { color: var(--vertice); font-weight: 700; font-size: .9rem; }
+.clase-abierta h2 { margin: 4px 0 8px; }
+.clase-fecha { font-weight: 700; color: var(--pizarron); margin: 0; text-transform: capitalize; }
+.clase-profe { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+.clase-profe img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+.grabadas li { margin: 6px 0; }
+.grupos-grilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.grupo-estudio { margin: 0; display: grid; gap: 4px; align-content: start; }
+.grupo-cabeza { display: flex; gap: 12px; align-items: center; }
+.grupo-cabeza img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; }
+.grupo-cabeza h3 { margin: 0; }
+.grupo-cabeza p { margin: 0; }
+.grupo-horario { font-weight: 700; color: var(--verde-oscuro); margin: 6px 0 0; }
+.grupo-pie { display: flex; align-items: center; gap: 10px; margin: 6px 0; }
+.bienvenida { background: var(--vertice-claro); border-color: transparent; }
+.bienvenida-turnos { display: flex; flex-wrap: wrap; gap: 8px; }
+.bienvenida-turnos .btn { text-transform: capitalize; padding: 8px 14px; font-size: .92rem; }
+.fila-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+.fila-form input, .fila-form select { flex: 1 1 200px; margin: 0; }
+label.check { display: flex; gap: 8px; align-items: center; margin: 4px 0 14px; }
+label.check input { width: auto; margin: 0; }
+.card.apagado { opacity: .55; }

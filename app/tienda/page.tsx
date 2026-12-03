@@ -44,7 +44,7 @@ export default async function Tienda({ searchParams }: { searchParams: Promise<{
 
   const programa = productos.find((p) => p.tipo === 'programa')
   const packs = productos.filter((p) => p.tipo === 'pack')
-  const otros = productos.filter((p) => p.tipo !== 'pack' && p.tipo !== 'programa')
+  const otros = productos.filter((p) => !['pack', 'programa', 'grupo', 'maraton'].includes(p.tipo))
 
   return (
     <main>
@@ -99,6 +99,7 @@ export default async function Tienda({ searchParams }: { searchParams: Promise<{
           </div>
         ))}
       </div>
+      <p className="card">¿Preferís estudiar en grupo chico con una profe fija? <Link href="/grupos-de-estudio">Mirá los grupos de estudio y la maratón pre-examen</Link>.</p>
       <p className="card">¿Son un grupo de amigos o un colegio? <Link href="/grupos">Mirá los descuentos para grupos</Link>.</p>
       <p className="nota-legal">Al comprar aceptás los <Link href="/terminos">términos y condiciones</Link>. Tenés 10 días para arrepentirte de la compra con el <Link href="/arrepentimiento">botón de arrepentimiento</Link>.</p>
     </main>

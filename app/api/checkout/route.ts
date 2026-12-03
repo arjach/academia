@@ -3,6 +3,7 @@ import { usuario, sbAdmin, saldoAcumulado, precioPrograma } from '@/lib/supabase
 import { crearPreferencia } from '@/lib/mp'
 import { cotizacion, aPesos } from '@/lib/precios'
 import { buscarCupon, aplicaA, conDescuento } from '@/lib/cupones'
+import { hayCupo } from '@/lib/grupos-estudio'
 
 export async function POST(req: Request) {
   const origen = new URL(req.url).origin
@@ -15,6 +16,7 @@ export async function POST(req: Request) {
   const admin = sbAdmin()
   const { data: p } = await admin.from('productos').select('*').eq('id', productoId).eq('activo', true).single()
   if (!p) return NextResponse.redirect(new URL('/tienda?pago=error', origen), 303)
+  if ((p.tipo === 'grupo' || p.tipo === 'maraton') && !(await hayCupo(p.id))) return NextResponse.redirect(new URL('/grupos-de-estudio?lleno=1', origen), 303)
 
   const base = aPesos(p, await cotizacion())
   const lista = p.tipo === 'programa' ? precioPrograma(base, await saldoAcumulado(user.id)) : base
