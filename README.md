@@ -12,9 +12,9 @@ Next.js 15 + Supabase + Mercado Pago. Incluye:
 
 ## Puesta en marcha
 
-1. **Supabase:** crear proyecto, ir a SQL Editor y ejecutar `supabase/schema.sql`. En Authentication > URL Configuration, poner como Site URL la del sitio y agregar `https://TU-SITIO/auth/callback` a Redirect URLs.
-2. **Mercado Pago:** en Tus integraciones, crear una aplicación (Checkout Pro). Copiar el Access Token (primero el de prueba). En Webhooks, configurar `https://TU-SITIO/api/webhooks/mp`, evento **Pagos**, y copiar la clave secreta.
-3. **Vercel:** importar el repo y cargar las variables de `.env.example`.
+1. **Supabase:** crear proyecto, ir a SQL Editor y ejecutar `supabase/schema.sql`. En Authentication > URL Configuration, poner como Site URL la del sitio y agregar `https://www.academiaparabola.com.ar/auth/callback` a Redirect URLs.
+2. **Mercado Pago:** en Tus integraciones, crear una aplicación (Checkout Pro). Copiar el Access Token (primero el de prueba). En Webhooks, configurar `https://www.academiaparabola.com.ar/api/webhooks/mp`, evento **Pagos**, y copiar la clave secreta.
+3. **Vercel:** importar el repo y cargar las variables de `.env.example`. Dominio: `www.academiaparabola.com.ar` (el dominio sin www redirige ahí). En nic.ar, el dominio está delegado a `ns1.vercel-dns.com` y `ns2.vercel-dns.com`.
 4. **Roles:** registrarse en el sitio y luego, en SQL Editor:
    `update profiles set rol = 'admin' where id = (select id from auth.users where email = 'tu@mail.com');`
    Lo mismo con `rol = 'profe'` para cada profesora.
