@@ -7,7 +7,11 @@ export async function enviarMail(para: string | null | undefined, asunto: string
     await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: process.env.MAIL_FROM ?? `${MARCA.nombre} <onboarding@resend.dev>`, to: para, subject: asunto, html }),
+      body: JSON.stringify({
+        from: process.env.MAIL_FROM ?? `${MARCA.nombre} <onboarding@resend.dev>`,
+        to: para, subject: asunto, html,
+        ...(process.env.MAIL_REPLY_TO ? { reply_to: process.env.MAIL_REPLY_TO } : {}),
+      }),
     })
   } catch (e) {
     console.error('No se pudo enviar el mail', e)
