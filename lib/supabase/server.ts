@@ -23,7 +23,10 @@ export function sbAdmin() {
   })
 }
 
-export type Perfil = { id: string; nombre: string | null; whatsapp: string | null; rol: 'alumno' | 'profe' | 'admin' }
+export type Perfil = {
+  id: string; nombre: string | null; whatsapp: string | null; rol: 'alumno' | 'profe' | 'admin'
+  fecha_examen: string | null; solo_matematica: boolean
+}
 
 export async function usuario() {
   const s = await sb()

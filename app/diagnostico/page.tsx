@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import preguntas from '@/content/diagnostico.json'
 import { UNIDADES } from '@/lib/unidades'
+import PlanTabla from '@/components/PlanTabla'
+import { armarPlan } from '@/lib/plan'
 
 type Resultado = Record<string, { bien: number; total: number }>
 
@@ -12,6 +14,7 @@ export default function Diagnostico() {
   const [res, setRes] = useState<Resultado | null>(null)
   const [inicio] = useState(() => Date.now())
   const [seg, setSeg] = useState(0)
+  const [semanas, setSemanas] = useState(8)
   useEffect(() => {
     if (res) return
     const t = setInterval(() => setSeg(Math.floor((Date.now() - inicio) / 1000)), 1000)
@@ -59,6 +62,14 @@ export default function Diagnostico() {
             ))}
           </>
         )}
+        <h2>Tu plan de estudio</h2>
+        <p>
+          ¿Cuántas semanas te faltan para el examen?{' '}
+          <select value={semanas} onChange={(e) => setSemanas(Number(e.target.value))} style={{ width: 'auto' }}>
+            {[2, 3, 4, 5, 6, 8, 10, 12, 16].map((n) => <option key={n} value={n}>{n}</option>)}
+          </select>
+        </p>
+        <PlanTabla plan={armarPlan(res, semanas)} />
         {flojas.length > 0 ? (
           <div className="card destacado">
             <h2>Te conviene repasar</h2>

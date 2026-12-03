@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
-import { usuario } from '@/lib/supabase/server'
+import { usuario, sbAdmin } from '@/lib/supabase/server'
+import { enviarMail, link } from '@/lib/mail'
 
 async function corregir(form: FormData) {
   'use server'
@@ -13,7 +14,14 @@ async function corregir(form: FormData) {
     nota: String(form.get('nota') ?? '') || null,
     minutos: Number(form.get('minutos')) || null,
   })
-  if (!error) await s.from('entregas').update({ estado: 'corregida' }).eq('id', entregaId)
+  if (!error) {
+    const { data: e } = await s.from('entregas').update({ estado: 'corregida' }).eq('id', entregaId).select('user_id, titulo').single()
+    if (e) {
+      const { data: u } = await sbAdmin().auth.admin.getUserById(e.user_id)
+      await enviarMail(u.user?.email, `Tu corrección está lista: ${e.titulo}`,
+        `<p>Una profe corrigió <b>${e.titulo}</b>. Entrá a tu panel para ver la devolución.</p>${link('/panel', 'Ver la corrección')}`)
+    }
+  }
   revalidatePath('/profe')
 }
 

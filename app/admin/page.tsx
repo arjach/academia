@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
 import { usuario } from '@/lib/supabase/server'
 import { pesos } from '@/lib/unidades'
+import { cotizacion, aPesos } from '@/lib/precios'
 
 async function esAdmin() {
   const u = await usuario()
@@ -14,6 +15,7 @@ async function guardarPrecio(form: FormData) {
   if (!s) return
   await s.from('productos').update({
     precio_ars: Number(form.get('precio')),
+    precio_usd: Number(form.get('usd')) || null,
     activo: form.get('activo') === 'on',
   }).eq('id', String(form.get('id')))
   revalidatePath('/admin')
@@ -50,6 +52,7 @@ export default async function Admin() {
     s.from('correcciones').select('minutos, profiles(nombre)'),
     s.from('clases').select('*').order('fecha', { ascending: false }).limit(10),
   ])
+  const cot = await cotizacion()
   const aprobadas = (compras ?? []).filter((c) => c.estado === 'aprobada')
   const ingresos = aprobadas.reduce((t, c) => t + c.monto_ars, 0)
   const compradores = new Set(aprobadas.map((c) => c.user_id)).size
@@ -71,20 +74,23 @@ export default async function Admin() {
       </div>
 
       <h2>Precios</h2>
+      <p>Cotización usada ({process.env.DOLAR_TIPO ?? 'oficial'}, venta): {cot ? pesos(cot) : 'no disponible, se usan los precios en pesos'}. Si cargás USD, el precio en pesos se calcula solo; si dejás USD vacío, se cobra el precio en pesos fijo.</p>
       <table>
-        <thead><tr><th>Producto</th><th>Precio (ARS)</th><th>Activo</th><th></th></tr></thead>
+        <thead><tr><th>Producto</th><th>USD · ARS fijo · activo</th><th>Se cobra hoy</th></tr></thead>
         <tbody>
           {(productos ?? []).map((p) => (
             <tr key={p.id}>
               <td>{p.nombre}</td>
-              <td colSpan={3}>
+              <td>
                 <form action={guardarPrecio} style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                   <input type="hidden" name="id" value={p.id} />
-                  <input name="precio" type="number" defaultValue={p.precio_ars} style={{ width: 120, margin: 0 }} />
+                  <input name="usd" type="number" step="0.5" placeholder="USD" defaultValue={p.precio_usd ?? ''} style={{ width: 80, margin: 0 }} />
+                  <input name="precio" type="number" defaultValue={p.precio_ars} style={{ width: 110, margin: 0 }} />
                   <input name="activo" type="checkbox" defaultChecked={p.activo} style={{ width: 'auto', margin: 0 }} />
                   <button>Guardar</button>
                 </form>
               </td>
+              <td>{pesos(aPesos(p, cot))}</td>
             </tr>
           ))}
         </tbody>

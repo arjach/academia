@@ -1,7 +1,21 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
+import { revalidatePath } from 'next/cache'
+import PlanTabla from '@/components/PlanTabla'
+import { armarPlan, semanasHasta, type Resultado } from '@/lib/plan'
 import { usuario, saldoAcumulado } from '@/lib/supabase/server'
 import { UNIDADES, pesos } from '@/lib/unidades'
+
+async function guardarExamen(form: FormData) {
+  'use server'
+  const { s, user } = await usuario()
+  if (!user) return
+  await s.from('profiles').update({
+    fecha_examen: String(form.get('fecha') ?? '') || null,
+    solo_matematica: form.get('solo_mat') === 'on',
+  }).eq('id', user.id)
+  revalidatePath('/panel')
+}
 
 export default async function Panel({ searchParams }: { searchParams: Promise<{ pago?: string }> }) {
   const q = await searchParams
@@ -48,6 +62,24 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
             ))}
           </p>
         </>
+      )}
+
+      <h2>Mi plan de estudio</h2>
+      <form action={guardarExamen} className="card" style={{ display: 'flex', gap: 12, alignItems: 'end', flexWrap: 'wrap' }}>
+        <div><label>Fecha de tu examen</label><input type="date" name="fecha" defaultValue={perfil?.fecha_examen ?? ''} style={{ margin: 0 }} /></div>
+        <label style={{ fontWeight: 400 }}><input type="checkbox" name="solo_mat" defaultChecked={!!perfil?.solo_matematica} style={{ width: 'auto', marginRight: 6 }} />Mi carrera no tiene física</label>
+        <button>Guardar</button>
+      </form>
+      {diag ? (
+        <>
+          <p>
+            {perfil?.fecha_examen ? `Faltan ${semanasHasta(perfil.fecha_examen)} semanas.` : 'Sin fecha cargada, el plan es de 10 semanas.'} Las unidades marcadas
+            “a fondo” son las que te costaron en el diagnóstico.
+          </p>
+          <PlanTabla plan={armarPlan(diag.resultado as Resultado, perfil?.fecha_examen ? semanasHasta(perfil.fecha_examen) : 10, !!perfil?.solo_matematica)} />
+        </>
+      ) : (
+        <p>Hacé el <Link href="/diagnostico">diagnóstico</Link> y tu plan se arma solo según lo que te falta.</p>
       )}
 
       <h2>Mis entregas</h2>

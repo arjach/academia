@@ -6,6 +6,8 @@ create table public.profiles (
   nombre text,
   whatsapp text,
   rol text not null default 'alumno' check (rol in ('alumno','profe','admin')),
+  fecha_examen date,
+  solo_matematica boolean not null default false,
   created_at timestamptz not null default now()
 );
 
@@ -36,7 +38,8 @@ create table public.productos (
   descripcion text,
   tipo text not null check (tipo in ('pack','simulacros','plan','correccion','consultas','clase','programa')),
   unidades text[] not null default '{}',
-  precio_ars integer not null,
+  precio_ars integer not null,          -- precio de respaldo si no hay cotización
+  precio_usd numeric(10,2),             -- si está cargado, se cobra en pesos con la cotización del día
   activo boolean not null default true,
   orden integer not null default 0
 );
@@ -124,7 +127,7 @@ alter table correcciones enable row level security;
 create policy "perfil propio o staff" on profiles for select using (id = auth.uid() or es_staff());
 create policy "editar perfil propio" on profiles for update using (id = auth.uid());
 revoke update on profiles from authenticated;
-grant update (nombre, whatsapp) on profiles to authenticated;
+grant update (nombre, whatsapp, fecha_examen, solo_matematica) on profiles to authenticated;
 
 create policy "productos visibles" on productos for select using (true);
 create policy "admin edita productos" on productos for all using (es_admin()) with check (es_admin());
@@ -152,9 +155,9 @@ create policy "subir a carpeta propia" on storage.objects for insert
 create policy "ver propios o staff" on storage.objects for select
   using (bucket_id = 'entregas' and ((storage.foldername(name))[1] = auth.uid()::text or es_staff()));
 
--- Productos iniciales (precios en pesos: PLACEHOLDER, ajustarlos desde /admin) --
-insert into productos (id, nombre, descripcion, tipo, unidades, precio_ars, orden)
-select 'pack-' || lower(u), 'Pack ' || u || ' — ' || n, 'Teoría, ejercicios resueltos y práctica con respuestas.', 'pack', array[u], 5000, 10 + o
+-- Productos iniciales (precios PROVISORIOS en USD y en pesos; ajustarlos desde /admin) --
+insert into productos (id, nombre, descripcion, tipo, unidades, precio_ars, precio_usd, orden)
+select 'pack-' || lower(u), 'Pack ' || u || ' — ' || n, 'Teoría, ejercicios resueltos y práctica con respuestas.', 'pack', array[u], 5000, 4, 10 + o
 from (values
   ('M1','Números reales',1),('M2','Expresiones algebraicas',2),('M3','Ecuaciones e inecuaciones',3),('M4','Funciones',4),
   ('M5','Exponenciales y logaritmos',5),('M6','Trigonometría',6),('M7','Geometría',7),('M8','Geometría analítica y vectores',8),
@@ -162,11 +165,11 @@ from (values
   ('F5','Hidrostática',13),('F6','Calor y temperatura',14),('F7','Electricidad',15),('F8','Ondas y óptica',16)
 ) as t(u, n, o);
 
-insert into productos (id, nombre, descripcion, tipo, unidades, precio_ars, orden) values
-  ('simulacros', 'Pack de simulacros', 'Tres simulacros de ingreso resueltos, con clave y criterios de puntaje.', 'simulacros', '{SIM}', 8000, 30),
-  ('correccion', 'Corrección de un simulacro', 'Subís tu simulacro y una profe te devuelve por escrito dónde fallaste y qué repasar.', 'correccion', '{}', 12000, 40),
+insert into productos (id, nombre, descripcion, tipo, unidades, precio_ars, precio_usd, orden) values
+  ('simulacros', 'Pack de simulacros', 'Tres simulacros de ingreso resueltos, con clave y criterios de puntaje.', 'simulacros', '{SIM}', 8000, 6, 30),
+  ('correccion', 'Corrección de un simulacro', 'Subís tu simulacro y una profe te devuelve por escrito dónde fallaste y qué repasar.', 'correccion', '{}', 12000, 10, 40),
   ('programa', 'Programa completo de ingreso (10 semanas)', 'Todo el material, plan, corrección semanal, clase grupal en vivo y simulacros. Lo que ya pagaste se descuenta.', 'programa',
-   '{M1,M2,M3,M4,M5,M6,M7,M8,F1,F2,F3,F4,F5,F6,F7,F8,SIM}', 60000, 1);
+   '{M1,M2,M3,M4,M5,M6,M7,M8,F1,F2,F3,F4,F5,F6,F7,F8,SIM}', 60000, 50, 1);
 
 -- Para hacer profe o admin a alguien (después de que se registre):
 -- update profiles set rol = 'admin' where id = (select id from auth.users where email = 'tu@mail.com');

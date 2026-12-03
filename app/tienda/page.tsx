@@ -1,15 +1,17 @@
 import Link from 'next/link'
 import { usuario, saldoAcumulado, precioPrograma } from '@/lib/supabase/server'
 import { pesos } from '@/lib/unidades'
+import { cotizacion, aPesos } from '@/lib/precios'
 
-type Producto = { id: string; nombre: string; descripcion: string; tipo: string; unidades: string[]; precio_ars: number }
+type Producto = { id: string; nombre: string; descripcion: string; tipo: string; unidades: string[]; precio_ars: number; precio_usd: number | null }
 
 export default async function Tienda({ searchParams }: { searchParams: Promise<{ unidades?: string; pago?: string }> }) {
   const q = await searchParams
   const marcadas = (q.unidades ?? '').split(',').filter(Boolean)
   const { s, user } = await usuario()
   const { data } = await s.from('productos').select('*').eq('activo', true).order('orden')
-  const productos = (data ?? []) as Producto[]
+  const cot = await cotizacion()
+  const productos = ((data ?? []) as Producto[]).map((p) => ({ ...p, precio_ars: aPesos(p, cot) }))
 
   let saldo = 0
   let tengo = new Set<string>()

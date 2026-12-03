@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { sbAdmin } from '@/lib/supabase/server'
 import { obtenerPago, firmaValida } from '@/lib/mp'
+import { enviarMail, link } from '@/lib/mail'
 
 // Mercado Pago avisa acá cada cambio de un pago. Se valida la firma y se
 // vuelve a leer el pago desde la API antes de dar acceso.
@@ -27,6 +28,9 @@ export async function POST(req: Request) {
     if (unidades.length) {
       await admin.from('accesos').upsert(unidades.map((u) => ({ user_id: compra.user_id, unidad: u })), { ignoreDuplicates: true })
     }
+    const { data: u } = await admin.auth.admin.getUserById(compra.user_id)
+    await enviarMail(u.user?.email, `Ya tenés: ${compra.productos?.nombre}`,
+      `<p>¡Gracias por tu compra! Ya está habilitado <b>${compra.productos?.nombre}</b>.</p>${link('/panel', 'Ir a mi panel')}`)
   } else if (['rejected', 'cancelled'].includes(pago.status)) {
     await admin.from('compras').update({ estado: 'rechazada', mp_payment_id: String(pago.id) }).eq('id', compra.id)
   }

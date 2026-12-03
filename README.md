@@ -4,7 +4,7 @@ Next.js 15 + Supabase + Mercado Pago. Incluye:
 
 - `/diagnostico`: test gratis, se autocorrige, da el resultado por unidad y recomienda packs.
 - `/tienda`: escalones (packs por unidad, simulacros, corrección, programa). Lo pagado se descuenta del programa (mínimo 50 % del precio).
-- `/panel`: material comprado, último diagnóstico, entregas con devolución y clases en vivo.
+- `/panel`: plan de estudio automático (según el diagnóstico y la fecha del examen), material comprado, último diagnóstico, entregas con devolución y clases en vivo.
 - `/material/[unidad]`: unidad en Markdown con fórmulas LaTeX, solo con acceso.
 - `/entregas/nueva`: el alumno sube foto o PDF (con el programa o una corrección comprada).
 - `/profe`: cola de entregas pendientes y formulario de devolución.
@@ -18,7 +18,9 @@ Next.js 15 + Supabase + Mercado Pago. Incluye:
 4. **Roles:** registrarse en el sitio y luego, en SQL Editor:
    `update profiles set rol = 'admin' where id = (select id from auth.users where email = 'tu@mail.com');`
    Lo mismo con `rol = 'profe'` para cada profesora.
-5. **Precios:** los de `schema.sql` son provisorios; se cambian desde `/admin`.
+5. **Precios:** se cargan en dólares y se cobran en pesos con la cotización del día (`DOLAR_TIPO`, por defecto oficial, de dolarapi.com), redondeados a $100. Si un producto no tiene USD o la API falla, se usa el precio fijo en pesos. Los de `schema.sql` son provisorios; se cambian desde `/admin`.
+6. **Mails (opcional):** con una cuenta de [Resend](https://resend.com) y `RESEND_API_KEY` + `MAIL_FROM`, el alumno recibe un mail cuando se acredita su compra y cuando una profe corrige su entrega.
+7. **Marca:** nombre, bajada y WhatsApp de contacto en `lib/marca.ts`.
 
 Local: `cp .env.example .env.local`, completar y `npm install && npm run dev`.
 

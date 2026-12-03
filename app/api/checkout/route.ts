@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { usuario, sbAdmin, saldoAcumulado, precioPrograma } from '@/lib/supabase/server'
 import { crearPreferencia } from '@/lib/mp'
+import { cotizacion, aPesos } from '@/lib/precios'
 
 export async function POST(req: Request) {
   const origen = new URL(req.url).origin
@@ -12,7 +13,8 @@ export async function POST(req: Request) {
   const { data: p } = await admin.from('productos').select('*').eq('id', productoId).eq('activo', true).single()
   if (!p) return NextResponse.redirect(new URL('/tienda?pago=error', origen), 303)
 
-  const monto = p.tipo === 'programa' ? precioPrograma(p.precio_ars, await saldoAcumulado(user.id)) : p.precio_ars
+  const base = aPesos(p, await cotizacion())
+  const monto = p.tipo === 'programa' ? precioPrograma(base, await saldoAcumulado(user.id)) : base
 
   const { data: compra, error } = await admin
     .from('compras')
