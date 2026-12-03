@@ -31,7 +31,7 @@ export default async function Material({ params }: { params: Promise<{ unidad: s
     <main>
       <p><Link href="/panel">← Mi panel</Link></p>
       <article className="material">
-        {md ? <Markdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex]}>{md}</Markdown> : <p>El material de esta unidad se está cargando.</p>}
+        {md ? <Markdown remarkPlugins={[remarkGfm, [remarkMath, { singleDollarTextMath: false }]]} rehypePlugins={[rehypeKatex]}>{md}</Markdown> : <p>El material de esta unidad se está cargando.</p>}
       </article>
     </main>
   )

@@ -9,11 +9,11 @@ const REGLAS = [
   ['M8', /geometria analitica/], ['M7', /geometria/], ['M5', /exponencial|logaritmo/],
   ['M1', /numeros reales/], ['M2', /expresiones algebraicas/], ['M3', /ecuaciones|inecuaciones/],
   ['M4', /funciones/], ['M6', /trigonometr/], ['F1', /magnitudes/], ['F2', /cinematica/],
-  ['F3', /dinamica/], ['F4', /trabajo y energia/], ['F5', /hidrostatica/], ['F6', /calor|temperatura/],
+  ['F3', /dinamica/], ['F4', /trabajo|energia/], ['F5', /hidrostatica/], ['F6', /calor|temperatura/],
   ['F7', /electricidad/], ['F8', /ondas|optica/], ['SIM', /simulacro/], ['RES', /resumen/],
 ]
 
-const normalizar = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+const normalizar = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/_/g, ' ')
 const codigo = (texto) => REGLAS.find(([, re]) => re.test(normalizar(texto)))?.[0]
 
 // Bloques ```latex del documento → $$…$$ para KaTeX.
@@ -33,8 +33,9 @@ const cargadas = {}
 
 for (const archivo of archivos(process.argv.slice(2))) {
   const md = fs.readFileSync(archivo, 'utf8')
-  const porNombre = codigo(path.basename(archivo, '.md'))
   const titulos = md.split('\n').filter((l) => l.startsWith('# '))
+  // Primero el título (los nombres de archivo subidos pueden perder las tildes).
+  const porNombre = (titulos.length === 1 && codigo(titulos[0])) || codigo(path.basename(archivo, '.md'))
   if (porNombre || titulos.length <= 1) {
     const c = porNombre ?? codigo(titulos[0] ?? '')
     if (c) cargadas[c] = (cargadas[c] ? cargadas[c] + '\n' : '') + md
