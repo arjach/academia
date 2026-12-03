@@ -105,7 +105,8 @@ type Pregunta = { texto: string; correcta: string; opciones: string[] }
 function armar(texto: string, correcta: number | string, distractores: (number | string)[], d = 2): Pregunta {
   const fmt = (v: number | string) => (typeof v === 'number' ? num(v, d) : v)
   const c = fmt(correcta)
-  const ds = [...new Set(distractores.map(fmt))].filter((x) => x !== c).slice(0, 3)
+  const extra = typeof correcta === 'number' ? [correcta * 2, correcta + 10, correcta - 1, correcta / 2, correcta + 3] : []
+  const ds = [...new Set([...distractores, ...extra].map(fmt))].filter((x) => x !== c).slice(0, 3)
   return { texto, correcta: c, opciones: barajar([c, ...ds]) }
 }
 const GEN_MAT: (() => Pregunta)[] = [
