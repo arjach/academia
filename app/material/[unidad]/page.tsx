@@ -1,12 +1,22 @@
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
-import Markdown from 'react-markdown'
-import remarkGfm from 'remark-gfm'
-import remarkMath from 'remark-math'
-import rehypeKatex from 'rehype-katex'
+import { revalidatePath } from 'next/cache'
+import Md from '@/components/Md'
 import { usuario } from '@/lib/supabase/server'
 import { leerUnidad } from '@/lib/contenido'
+import { registrarActividad } from '@/lib/seguimiento'
 import { UNIDADES } from '@/lib/unidades'
+
+async function marcar(form: FormData) {
+  'use server'
+  const { s, user } = await usuario()
+  if (!user) return
+  const unidad = String(form.get('unidad'))
+  if (form.get('accion') === 'desmarcar') await s.from('progreso').delete().eq('user_id', user.id).eq('unidad', unidad)
+  else await s.from('progreso').upsert({ user_id: user.id, unidad })
+  revalidatePath(`/material/${unidad}`)
+  revalidatePath('/panel')
+}
 
 export default async function Material({ params }: { params: Promise<{ unidad: string }> }) {
   const codigo = (await params).unidad.toUpperCase()
@@ -15,24 +25,40 @@ export default async function Material({ params }: { params: Promise<{ unidad: s
   if (!user) redirect('/login')
 
   const staff = perfil?.rol === 'profe' || perfil?.rol === 'admin'
-  const { data: acceso } = await s.from('accesos').select('unidad').eq('user_id', user.id).eq('unidad', codigo).maybeSingle()
   const libre = codigo === 'RES'
+  const [{ data: acceso }, { data: hecha }] = await Promise.all([
+    s.from('accesos').select('unidad').eq('user_id', user.id).eq('unidad', codigo).maybeSingle(),
+    s.from('progreso').select('unidad').eq('user_id', user.id).eq('unidad', codigo).maybeSingle(),
+  ])
   if (!acceso && !staff && !libre) {
     return (
       <main>
-        <h1>{codigo} — {UNIDADES[codigo]}</h1>
-        <p className="card">Todavía no tenés esta unidad. <Link href={`/tienda?unidades=${codigo}`}>Conseguila en la tienda</Link>.</p>
+        <h1>{codigo}: {UNIDADES[codigo]}</h1>
+        <p className="card">Todavía no tenés esta unidad. <Link href={`/temario/${codigo}`}>Mirá qué incluye</Link> o <Link href={`/tienda?unidades=${codigo}`}>conseguila en la tienda</Link>.</p>
       </main>
     )
   }
+  await registrarActividad(user.id)
 
   const md = leerUnidad(codigo)
+  const seMarca = /^[MF]\d$/.test(codigo) || codigo === 'SIM'
+
   return (
     <main>
-      <p><Link href="/panel">← Mi panel</Link></p>
+      <p><Link href="/panel">Volver a mi panel</Link></p>
       <article className="material">
-        {md ? <Markdown remarkPlugins={[remarkGfm, [remarkMath, { singleDollarTextMath: false }]]} rehypePlugins={[rehypeKatex]}>{md}</Markdown> : <p>El material de esta unidad se está cargando.</p>}
+        {md ? <Md>{md}</Md> : <p>El material de esta unidad se está cargando.</p>}
       </article>
+      {seMarca && (
+        <form action={marcar} className="marcar-unidad">
+          <input type="hidden" name="unidad" value={codigo} />
+          {hecha ? (
+            <><span className="chip ok">Unidad terminada</span><button name="accion" value="desmarcar" className="btn sec">Desmarcar</button></>
+          ) : (
+            <><span>¿Terminaste la teoría y los ejercicios?</span><button name="accion" value="marcar">Marcar como terminada</button></>
+          )}
+        </form>
+      )}
     </main>
   )
 }

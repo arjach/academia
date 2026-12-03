@@ -53,7 +53,7 @@ export default function Home() {
           <li><h3>Simulacros, corrección y clases individuales</h3><span className="valor">Cuando lo necesites</span><p>Rendí con tiempo y una profe corrige tu simulacro, o reservá una hora en vivo solo para vos.</p></li>
           <li><h3>Programa completo de 10 semanas</h3><span className="valor">Todo incluido</span><p>Material, corrección semanal, clase grupal en vivo y simulacros.</p></li>
         </ol>
-        <p style={{ marginTop: 16 }}><Link href="/tienda">Ver precios</Link></p>
+        <p style={{ marginTop: 16 }}><Link href="/temario">Ver el temario completo</Link> o <Link href="/tienda">ver precios</Link></p>
       </div>
 
       <div className="seccion prosa">

@@ -36,6 +36,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             <Logo />
             <nav aria-label="Principal">
               <Link href="/diagnostico">Diagnóstico</Link>
+              <Link href="/temario">Temario</Link>
               <Link href="/tienda">Precios</Link>
               <Link href="/panel" className="nav-panel">Mi panel</Link>
             </nav>

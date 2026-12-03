@@ -2,9 +2,11 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
 import PlanTabla from '@/components/PlanTabla'
+import ParabolaAvance from '@/components/ParabolaAvance'
 import { armarPlan, semanasHasta, type Resultado } from '@/lib/plan'
-import { fechaCorta } from '@/lib/fecha'
-import { usuario, saldoAcumulado } from '@/lib/supabase/server'
+import { fechaCorta, soloFecha } from '@/lib/fecha'
+import { usuario, saldoAcumulado, sbAdmin } from '@/lib/supabase/server'
+import { registrarActividad, RESPUESTAS_CHECKIN, type RespuestaCheckin } from '@/lib/seguimiento'
 import { UNIDADES, pesos } from '@/lib/unidades'
 
 async function guardarExamen(form: FormData) {
@@ -18,12 +20,40 @@ async function guardarExamen(form: FormData) {
   revalidatePath('/panel')
 }
 
+async function guardarDatos(form: FormData) {
+  'use server'
+  const { s, user } = await usuario()
+  if (!user) return
+  const familia = String(form.get('email_familia') ?? '').trim()
+  await s.from('profiles').update({
+    nombre: String(form.get('nombre') ?? '').trim() || null,
+    whatsapp: String(form.get('whatsapp') ?? '').trim() || null,
+    email_familia: /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(familia) ? familia : null,
+  }).eq('id', user.id)
+  revalidatePath('/panel')
+}
+
+async function checkin(form: FormData) {
+  'use server'
+  const { s, user } = await usuario()
+  if (!user) return
+  const r = String(form.get('respuesta')) as RespuestaCheckin
+  if (!(r in RESPUESTAS_CHECKIN)) return
+  await s.from('checkins').insert({ respuesta: r, comentario: String(form.get('comentario') ?? '').trim().slice(0, 500) || null })
+  revalidatePath('/panel')
+}
+
+type Correccion = { id: string; comentario: string; nota: string | null; puntaje: number | null; audio_path: string | null }
+type Entrega = { id: string; titulo: string; unidad: string | null; estado: string; correcciones: Correccion[] }
+
 export default async function Panel({ searchParams }: { searchParams: Promise<{ pago?: string }> }) {
   const q = await searchParams
   const { s, user, perfil } = await usuario()
   if (!user) redirect('/login')
+  await registrarActividad(user.id)
 
-  const [{ data: acc }, { data: entregas }, { data: clases }, { data: diag }, { data: puede }, saldo, { data: tutorias }, { data: proxTurno }] = await Promise.all([
+  const hace6dias = new Date(Date.now() - 6 * 864e5).toISOString()
+  const [{ data: acc }, { data: entregas }, { data: clases }, { data: diag }, { data: puede }, saldo, { data: tutorias }, { data: proxTurno }, { data: hechas }, { count: errPend }, { data: ultimoCheckin }] = await Promise.all([
     s.from('accesos').select('unidad').eq('user_id', user.id),
     s.from('entregas').select('*, correcciones(*)').eq('user_id', user.id).order('created_at', { ascending: false }),
     s.from('clases').select('*').gte('fecha', new Date(Date.now() - 864e5 * 14).toISOString()).order('fecha'),
@@ -32,8 +62,41 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
     saldoAcumulado(user.id),
     s.rpc('tutorias_disponibles', { uid: user.id }),
     s.from('turnos').select('inicio').eq('alumno_id', user.id).gt('inicio', new Date().toISOString()).order('inicio').limit(1).maybeSingle(),
+    s.from('progreso').select('unidad').eq('user_id', user.id),
+    s.from('errores').select('*', { count: 'exact', head: true }).eq('user_id', user.id).eq('repasado', false),
+    s.from('checkins').select('created_at').eq('user_id', user.id).gte('created_at', hace6dias).limit(1).maybeSingle(),
   ])
-  const unidades = (acc ?? []).map((a) => a.unidad).sort()
+
+  const admin = sbAdmin()
+  const { data: profe } = perfil?.profe_id
+    ? await admin.from('profiles').select('nombre, foto_url, bio, whatsapp').eq('id', perfil.profe_id).single()
+    : { data: null }
+
+  // Audios firmados y promedio de cada simulacro (solo si lo hicieron al menos 3 alumnos más).
+  const lista = (entregas ?? []) as Entrega[]
+  const audios = new Map<string, string>()
+  const promedios = new Map<string, { prom: number; n: number }>()
+  for (const e of lista) {
+    for (const c of e.correcciones ?? []) {
+      if (c.audio_path) {
+        const { data } = await s.storage.from('audios').createSignedUrl(c.audio_path, 3600)
+        if (data?.signedUrl) audios.set(c.id, data.signedUrl)
+      }
+    }
+    if (e.unidad?.startsWith('SIM-') && !promedios.has(e.unidad)) {
+      const { data: otros } = await admin.from('correcciones').select('puntaje, entregas!inner(unidad, user_id)')
+        .eq('entregas.unidad', e.unidad).neq('entregas.user_id', user.id).not('puntaje', 'is', null)
+      const pts = (otros ?? []).map((o) => Number(o.puntaje))
+      if (pts.length >= 3) promedios.set(e.unidad, { prom: pts.reduce((a, b) => a + b, 0) / pts.length, n: pts.length })
+    }
+  }
+
+  const unidades = (acc ?? []).map((a) => a.unidad).filter((u) => UNIDADES[u]).sort()
+  const terminadas = new Set((hechas ?? []).map((h) => h.unidad))
+  const total = perfil?.solo_matematica ? 8 : 16
+  const nHechas = [...terminadas].filter((u) => /^[MF]\d$/.test(u) && (!perfil?.solo_matematica || u.startsWith('M'))).length
+  const corregidas = lista.filter((e) => e.estado === 'corregida').length
+  const wa = (n: string) => `https://wa.me/${n.replace(/\D/g, '')}`
 
   return (
     <main>
@@ -41,18 +104,61 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
       {q.pago === 'ok' && <p className="card ok">¡Pago recibido! El acceso se activa en unos segundos; si no lo ves, recargá la página.</p>}
       {q.pago === 'pendiente' && <p className="card">Tu pago está pendiente. Te habilitamos apenas se acredite.</p>}
       {perfil && perfil.rol !== 'alumno' && (
-        <p className="card"><Link href="/profe">Panel de corrección</Link>{perfil.rol === 'admin' && <> · <Link href="/admin">Administración</Link></>}</p>
+        <p className="card"><Link href="/profe">Panel de la profe</Link>{perfil.rol === 'admin' && <>{' '}y <Link href="/admin">administración</Link></>}</p>
       )}
+
+      <div className="fila-dos">
+        {profe ? (
+          <div className="card tu-profe">
+            {profe.foto_url ? <img src={profe.foto_url} alt="" className="avatar grande" /> : <span className="avatar grande vacio" aria-hidden="true" />}
+            <div>
+              <p className="nota" style={{ margin: 0 }}>Tu profe</p>
+              <h3 style={{ margin: '0 0 4px' }}>{profe.nombre}</h3>
+              {profe.bio && <p style={{ margin: '0 0 8px' }}>{profe.bio}</p>}
+              {profe.whatsapp && <a className="btn sec" href={wa(profe.whatsapp)}>Escribile por WhatsApp</a>}
+            </div>
+          </div>
+        ) : (
+          <div className="card"><h3>Tu profe</h3><p style={{ margin: 0 }}>Cuando empieces con un pack o el programa, te asignamos una profe que va a seguir tu avance.</p></div>
+        )}
+
+        {!ultimoCheckin ? (
+          <form action={checkin} className="card">
+            <h3>¿Cómo te fue esta semana?</h3>
+            <p className="nota" style={{ marginTop: 0 }}>Tu profe lo ve y, si te trabaste, te escribe.</p>
+            <input name="comentario" placeholder="Algo que quieras contarle (opcional)" maxLength={500} />
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              {(Object.keys(RESPUESTAS_CHECKIN) as RespuestaCheckin[]).map((r) => (
+                <button key={r} name="respuesta" value={r} className={r === 'bien' ? 'btn' : 'btn sec'}>{RESPUESTAS_CHECKIN[r]}</button>
+              ))}
+            </div>
+          </form>
+        ) : (
+          <div className="card"><h3>¿Cómo te fue esta semana?</h3><p style={{ margin: 0 }}>Gracias por contarnos. La semana que viene te volvemos a preguntar.</p></div>
+        )}
+      </div>
+
+      <h2>Tu avance</h2>
+      <div className="avance">
+        <ParabolaAvance hechas={nHechas} total={total} examen={perfil?.fecha_examen ? soloFecha(perfil.fecha_examen + 'T12:00:00-03:00') : null} />
+        <ul className="cifras">
+          <li><b>{nHechas} de {total}</b> unidades terminadas</li>
+          <li><b>{corregidas}</b> {corregidas === 1 ? 'entrega corregida' : 'entregas corregidas'}</li>
+          <li><b>{errPend ?? 0}</b> errores para repasar en tu <Link href="/cuaderno">cuaderno de errores</Link></li>
+        </ul>
+      </div>
 
       <h2>Mi material</h2>
       {unidades.length ? (
         <div className="grid">
           {unidades.map((u) => (
-            <Link key={u} href={`/material/${u}`} className="card" style={{ textDecoration: 'none' }}><b>{u}</b> — {UNIDADES[u] ?? u}</Link>
+            <Link key={u} href={`/material/${u}`} className="card" style={{ textDecoration: 'none', margin: 0 }}>
+              <b>{u}</b> {UNIDADES[u] ?? u} {terminadas.has(u) && <span className="chip ok">Terminada</span>}
+            </Link>
           ))}
         </div>
       ) : (
-        <p className="card">Todavía no tenés material. <Link href="/diagnostico">Hacé el diagnóstico</Link> para saber por dónde empezar.</p>
+        <p className="card">Todavía no tenés material. Mirá el <Link href="/temario">temario</Link> o <Link href="/diagnostico">hacé el diagnóstico</Link> para saber por dónde empezar.</p>
       )}
       <p><Link href="/material/RES">Resúmenes de todas las unidades (gratis)</Link></p>
       {saldo > 0 && <p>Acumulaste {pesos(saldo)} para descontar del <Link href="/tienda">programa completo</Link>.</p>}
@@ -97,12 +203,26 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
 
       <h2>Mis entregas</h2>
       {puede ? <Link className="btn" href="/entregas/nueva">Subir una entrega</Link> : <p>Para mandar entregas a corregir necesitás el programa o una <Link href="/tienda">corrección</Link>.</p>}
-      {(entregas ?? []).map((e) => (
+      {lista.map((e) => (
         <div key={e.id} className="card">
-          <b>{e.titulo}</b> {e.unidad && <span className="chip">{e.unidad}</span>} — <span className={e.estado === 'corregida' ? 'ok' : ''}>{e.estado}</span>
-          {e.correcciones?.map((c: { id: string; comentario: string; nota: string | null }) => (
-            <div key={c.id} style={{ marginTop: 8, whiteSpace: 'pre-wrap' }}>{c.nota && <p><b>Nota: {c.nota}</b></p>}{c.comentario}</div>
-          ))}
+          <b>{e.titulo}</b> {e.unidad && <span className="chip">{e.unidad.replace('SIM-', 'Simulacro ')}</span>}{' '}
+          <span className={e.estado === 'corregida' ? 'ok' : 'nota'}>{e.estado === 'corregida' ? 'Corregida' : 'Esperando corrección'}</span>
+          {e.correcciones?.map((c) => {
+            const prom = e.unidad ? promedios.get(e.unidad) : undefined
+            return (
+              <div key={c.id} style={{ marginTop: 10 }}>
+                {c.puntaje !== null && (
+                  <p style={{ margin: '0 0 6px' }}>
+                    <b>Puntaje: {String(c.puntaje).replace('.', ',')} de 10.</b>
+                    {prom && <span className="nota"> El promedio de los demás alumnos en este simulacro es {prom.prom.toFixed(1).replace('.', ',')}.</span>}
+                  </p>
+                )}
+                {c.nota && <p style={{ margin: '0 0 6px' }}><b>Nota: {c.nota}</b></p>}
+                {audios.get(c.id) && <audio controls src={audios.get(c.id)} style={{ width: '100%', margin: '4px 0 8px' }} />}
+                <div style={{ whiteSpace: 'pre-wrap' }}>{c.comentario}</div>
+              </div>
+            )
+          })}
         </div>
       ))}
 
@@ -122,6 +242,18 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
           </table>
         </>
       )}
+
+      <h2>Mis datos</h2>
+      <form action={guardarDatos} className="card">
+        <div className="grid">
+          <div><label htmlFor="nombre">Nombre</label><input id="nombre" name="nombre" defaultValue={perfil?.nombre ?? ''} /></div>
+          <div><label htmlFor="whatsapp">WhatsApp</label><input id="whatsapp" name="whatsapp" defaultValue={perfil?.whatsapp ?? ''} placeholder="291 555 1234" /></div>
+        </div>
+        <label htmlFor="email_familia">Mail de tu mamá, papá o tutor (opcional)</label>
+        <input id="email_familia" name="email_familia" type="email" defaultValue={perfil?.email_familia ?? ''} placeholder="familia@gmail.com" />
+        <p className="nota" style={{ marginTop: -6 }}>Si lo cargás, le mandamos un resumen corto de tu avance una vez por mes. Lo podés borrar cuando quieras.</p>
+        <button>Guardar</button>
+      </form>
     </main>
   )
 }

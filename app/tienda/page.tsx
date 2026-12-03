@@ -62,7 +62,7 @@ export default async function Tienda({ searchParams }: { searchParams: Promise<{
             <h3>{area === 'M' ? 'Matemática' : 'Física'}</h3>
             {packs.filter((p) => p.unidades[0].startsWith(area)).map((p) => (
               <div key={p.id} className={'fila-pack' + (marcadas.includes(p.unidades[0]) ? ' reco' : '')}>
-                <span className="nombre">{p.nombre.replace(/^Pack /, '')}</span>
+                <Link className="nombre" href={`/temario/${p.unidades[0]}`}>{p.nombre.replace(/^Pack /, '')}</Link>
                 <span className="acciones"><span className="monto">{pesos(p.precio_ars)}</span><Comprar p={p} /></span>
               </div>
             ))}

@@ -1,7 +1,7 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
-const PRIVADAS = ['/panel', '/material', '/entregas', '/profe', '/admin', '/clases']
+const PRIVADAS = ['/panel', '/material', '/entregas', '/profe', '/admin', '/clases', '/cuaderno', '/checkin']
 
 export async function middleware(req: NextRequest) {
   let res = NextResponse.next({ request: req })

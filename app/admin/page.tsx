@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
-import { usuario } from '@/lib/supabase/server'
+import { usuario, sbAdmin } from '@/lib/supabase/server'
+import { informesMensuales } from '@/lib/informes'
 import { pesos } from '@/lib/unidades'
 import { cotizacion, aPesos } from '@/lib/precios'
 import { fechaCorta, soloFecha, desdeFormulario } from '@/lib/fecha'
@@ -42,6 +43,22 @@ async function cargarGrabacion(form: FormData) {
   revalidatePath('/admin')
 }
 
+async function asignarProfe(form: FormData) {
+  'use server'
+  const s = await esAdmin()
+  if (!s) return
+  await sbAdmin().from('profiles').update({ profe_id: String(form.get('profe_id')) || null }).eq('id', String(form.get('alumno_id')))
+  revalidatePath('/admin')
+}
+
+async function mandarInformes() {
+  'use server'
+  const s = await esAdmin()
+  if (!s) return
+  await informesMensuales()
+  revalidatePath('/admin')
+}
+
 export default async function Admin() {
   const s = await esAdmin()
   if (!s) redirect('/panel')
@@ -73,6 +90,8 @@ export default async function Admin() {
         <div className="card"><p>Embudo</p><p><b>{diagnosticos ?? 0}</b> diagnósticos → <b>{compradores}</b> compraron → <b>{enPrograma}</b> en el programa</p></div>
         <div className="card"><p>Minutos de corrección</p>{Object.entries(minutosPorProfe).map(([n, m]) => <p key={n}>{n}: {m} min</p>)}</div>
       </div>
+
+      <AlumnosYProfes />
 
       <h2>Precios</h2>
       <p>Cotización usada ({process.env.DOLAR_TIPO ?? 'oficial'}, venta): {cot ? pesos(cot) : 'no disponible, se usan los precios en pesos'}. Si cargás USD, el precio en pesos se calcula solo; si dejás USD vacío, se cobra el precio en pesos fijo.</p>
@@ -131,5 +150,46 @@ export default async function Admin() {
         </tbody>
       </table>
     </main>
+  )
+}
+
+async function AlumnosYProfes() {
+  const admin = sbAdmin()
+  const [{ data: alumnos }, { data: profes }] = await Promise.all([
+    admin.from('profiles').select('id, nombre, profe_id, email_familia, ultima_actividad').eq('rol', 'alumno').order('created_at', { ascending: false }).limit(200),
+    admin.from('profiles').select('id, nombre').in('rol', ['profe', 'admin']),
+  ])
+  return (
+    <>
+      <h2>Alumnos y profes asignadas</h2>
+      <p className="nota">Cuando un alumno compra por primera vez se le asigna la profe con menos alumnos. Acá lo podés cambiar.</p>
+      {(alumnos ?? []).length === 0 ? <p>Todavía no hay alumnos.</p> : (
+        <table>
+          <thead><tr><th>Alumno</th><th>Profe</th><th>Familia</th></tr></thead>
+          <tbody>
+            {(alumnos ?? []).map((a) => (
+              <tr key={a.id}>
+                <td>{a.nombre ?? 'Sin nombre'}</td>
+                <td>
+                  <form action={asignarProfe} style={{ display: 'flex', gap: 6 }}>
+                    <input type="hidden" name="alumno_id" value={a.id} />
+                    <select name="profe_id" defaultValue={a.profe_id ?? ''} style={{ margin: 0 }}>
+                      <option value="">Sin asignar</option>
+                      {(profes ?? []).map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}
+                    </select>
+                    <button className="btn sec">Guardar</button>
+                  </form>
+                </td>
+                <td>{a.email_familia ? 'Recibe informe' : <span className="nota">Sin mail</span>}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      <form action={mandarInformes} style={{ marginTop: 12 }}>
+        <button className="btn sec">Mandar ahora el informe mensual a las familias</button>
+        <span className="nota"> Se manda solo el día 1 de cada mes. Necesita Resend configurado.</span>
+      </form>
+    </>
   )
 }

@@ -26,6 +26,7 @@ export function sbAdmin() {
 export type Perfil = {
   id: string; nombre: string | null; whatsapp: string | null; rol: 'alumno' | 'profe' | 'admin'
   fecha_examen: string | null; solo_matematica: boolean
+  profe_id: string | null; foto_url: string | null; bio: string | null; email_familia: string | null
 }
 
 export async function usuario() {

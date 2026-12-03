@@ -39,11 +39,18 @@ export default function NuevaEntrega() {
       <h1>Subir una entrega</h1>
       <form onSubmit={enviar} className="card">
         <label>Qué es</label>
-        <input required placeholder="Ej.: Simulacro 1 de matemática" value={titulo} onChange={(e) => setTitulo(e.target.value)} />
-        <label>Unidad (opcional)</label>
+        <input required placeholder="Simulacro 1 de matemática" value={titulo} onChange={(e) => setTitulo(e.target.value)} />
+        <label>Qué entregás</label>
         <select value={unidad} onChange={(e) => setUnidad(e.target.value)}>
-          <option value="">—</option>
-          {Object.entries(UNIDADES).map(([u, n]) => <option key={u} value={u}>{u} — {n}</option>)}
+          <option value="">Otra cosa</option>
+          <optgroup label="Simulacros">
+            <option value="SIM-M1">Simulacro 1 de matemática</option>
+            <option value="SIM-M2">Simulacro 2 de matemática</option>
+            <option value="SIM-F">Simulacro de física</option>
+          </optgroup>
+          <optgroup label="Ejercicios de una unidad">
+            {Object.entries(UNIDADES).filter(([u]) => /^[MF]\d$/.test(u)).map(([u, n]) => <option key={u} value={u}>{u}: {n}</option>)}
+          </optgroup>
         </select>
         <label>Archivo (foto o PDF, hasta 15 MB)</label>
         <input type="file" required accept="image/*,application/pdf" onChange={(e) => setArchivo(e.target.files?.[0] ?? null)} />

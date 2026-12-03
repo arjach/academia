@@ -1,32 +1,52 @@
 import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
+import GrabadorAudio from '@/components/GrabadorAudio'
+import SubirFoto from '@/components/SubirFoto'
 import { usuario, sbAdmin } from '@/lib/supabase/server'
 import { enviarMail, link } from '@/lib/mail'
 import { fechaHora, soloFecha, desdeFormulario } from '@/lib/fecha'
+import { RESPUESTAS_CHECKIN, type RespuestaCheckin } from '@/lib/seguimiento'
 
 async function corregir(form: FormData) {
   'use server'
   const { s, perfil } = await usuario()
   if (!perfil || perfil.rol === 'alumno') return
   const entregaId = String(form.get('entrega_id'))
+  const puntajeTxt = String(form.get('puntaje') ?? '').replace(',', '.').trim()
+  const puntaje = puntajeTxt === '' ? null : Math.min(10, Math.max(0, Number(puntajeTxt)))
+  const audio = String(form.get('audio_path') ?? '') || null
   const { error } = await s.from('correcciones').insert({
     entrega_id: entregaId,
-    comentario: String(form.get('comentario')),
+    comentario: String(form.get('comentario') ?? '').trim() || (audio ? 'Te dejé la devolución en el audio.' : ''),
     nota: String(form.get('nota') ?? '') || null,
     minutos: Number(form.get('minutos')) || null,
+    puntaje: Number.isFinite(puntaje) ? puntaje : null,
+    audio_path: audio,
   })
-  if (!error) {
-    const { data: e } = await s.from('entregas').update({ estado: 'corregida' }).eq('id', entregaId).select('user_id, titulo').single()
-    if (e) {
-      const { data: u } = await sbAdmin().auth.admin.getUserById(e.user_id)
-      await enviarMail(u.user?.email, `Tu corrección está lista: ${e.titulo}`,
-        `<p>Una profe corrigió <b>${e.titulo}</b>. Entrá a tu panel para ver la devolución.</p>${link('/panel', 'Ver la corrección')}`)
-    }
-  }
+  if (error) return
+  const { data: e } = await s.from('entregas').update({ estado: 'corregida' }).eq('id', entregaId).select('user_id, titulo, unidad').single()
+  if (!e) return
+  const errores = String(form.get('errores') ?? '').split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 20)
+  if (errores.length) await s.from('errores').insert(errores.map((texto) => ({ user_id: e.user_id, entrega_id: entregaId, unidad: e.unidad, texto })))
+  const { data: u } = await sbAdmin().auth.admin.getUserById(e.user_id)
+  await enviarMail(u.user?.email, `Tu corrección está lista: ${e.titulo}`,
+    `<p>${perfil.nombre ?? 'Tu profe'} corrigió <b>${e.titulo}</b>${audio ? ' y te dejó una devolución por audio' : ''}.</p>${errores.length ? `<p>Sumó ${errores.length} ${errores.length === 1 ? 'error' : 'errores'} a tu cuaderno para repasar.</p>` : ''}${link('/panel', 'Ver la corrección')}`)
   revalidatePath('/profe')
 }
 
-// Publica uno o varios turnos (el mismo día y hora, repetido semana a semana).
+async function guardarPerfil(form: FormData) {
+  'use server'
+  const { s, user, perfil } = await usuario()
+  if (!user || !perfil || perfil.rol === 'alumno') return
+  await s.from('profiles').update({
+    nombre: String(form.get('nombre') ?? '').trim() || null,
+    whatsapp: String(form.get('whatsapp') ?? '').trim() || null,
+    bio: String(form.get('bio') ?? '').trim().slice(0, 300) || null,
+    foto_url: String(form.get('foto_url') ?? '') || null,
+  }).eq('id', user.id)
+  revalidatePath('/profe')
+}
+
 async function publicarTurnos(form: FormData) {
   'use server'
   const { s, user, perfil } = await usuario()
@@ -61,19 +81,32 @@ async function cambiarLink(form: FormData) {
   revalidatePath('/profe')
 }
 
+const diasDesde = (f: string | null) => (f ? Math.floor((Date.now() - new Date(f).getTime()) / 864e5) : null)
+const wa = (n: string) => `https://wa.me/${n.replace(/\D/g, '')}`
+
 export default async function Profe() {
   const { s, user, perfil } = await usuario()
   if (!user || !perfil || perfil.rol === 'alumno') redirect('/panel')
+  const esAdmin = perfil.rol === 'admin'
 
-  const [{ data: pendientes }, { data: turnos }] = await Promise.all([
-    s.from('entregas').select('*, profiles(nombre, whatsapp)').eq('estado', 'pendiente').order('created_at'),
+  let consultaAlumnos = s.from('profiles').select('id, nombre, whatsapp, ultima_actividad, fecha_examen, profe_id').eq('rol', 'alumno')
+  if (!esAdmin) consultaAlumnos = consultaAlumnos.eq('profe_id', user.id)
+  const [{ data: pendientes }, { data: turnos }, { data: alumnos }] = await Promise.all([
+    s.from('entregas').select('*, profiles(nombre, whatsapp, profe_id)').eq('estado', 'pendiente').order('created_at'),
     s.from('turnos').select('*').eq('profe_id', user.id).gt('inicio', new Date(Date.now() - 3600e3).toISOString()).order('inicio'),
+    consultaAlumnos.order('ultima_actividad', { ascending: true, nullsFirst: true }),
   ])
-  const alumnosIds = [...new Set((turnos ?? []).map((t) => t.alumno_id).filter(Boolean))] as string[]
-  const { data: alumnos } = alumnosIds.length
-    ? await s.from('profiles').select('id, nombre, whatsapp').in('id', alumnosIds)
-    : { data: [] }
-  const alumno = (id: string) => alumnos?.find((a) => a.id === id)
+  const ids = (alumnos ?? []).map((a) => a.id)
+  const [{ data: checkins }, { data: progreso }, { data: errores }] = ids.length
+    ? await Promise.all([
+        s.from('checkins').select('user_id, respuesta, comentario, created_at').in('user_id', ids).order('created_at', { ascending: false }),
+        s.from('progreso').select('user_id, unidad').in('user_id', ids),
+        s.from('errores').select('user_id').in('user_id', ids).eq('repasado', false),
+      ])
+    : [{ data: [] }, { data: [] }, { data: [] }]
+
+  const reservadosIds = [...new Set((turnos ?? []).map((t) => t.alumno_id).filter(Boolean))] as string[]
+  const { data: reservados } = reservadosIds.length ? await s.from('profiles').select('id, nombre, whatsapp').in('id', reservadosIds) : { data: [] }
 
   const conLinks = await Promise.all(
     (pendientes ?? []).map(async (e) => {
@@ -85,6 +118,59 @@ export default async function Profe() {
   return (
     <main>
       <h1>Panel de la profe</h1>
+
+      <h2>Mis alumnos</h2>
+      {(alumnos ?? []).length === 0 ? (
+        <p>{esAdmin ? 'Todavía no hay alumnos registrados.' : 'Todavía no tenés alumnos asignados. Se asignan solos cuando alguien compra, o desde la administración.'}</p>
+      ) : (
+        <div style={{ overflowX: 'auto' }}>
+          <table>
+            <thead><tr><th>Alumno</th><th>Última vez</th><th>¿Cómo le fue?</th><th>Avance</th></tr></thead>
+            <tbody>
+              {(alumnos ?? []).map((a) => {
+                const dias = diasDesde(a.ultima_actividad)
+                const ci = (checkins ?? []).find((c) => c.user_id === a.id)
+                const hechas = (progreso ?? []).filter((p) => p.user_id === a.id && /^[MF]\d$/.test(p.unidad)).length
+                const errs = (errores ?? []).filter((x) => x.user_id === a.id).length
+                return (
+                  <tr key={a.id}>
+                    <td><b>{a.nombre}</b>{a.whatsapp && <><br /><a href={wa(a.whatsapp)}>WhatsApp</a></>}{a.fecha_examen && <><br /><span className="nota">Examen: {soloFecha(a.fecha_examen + 'T12:00:00-03:00')}</span></>}</td>
+                    <td className={dias === null || dias >= 7 ? 'mal' : ''}>{dias === null ? 'Nunca entró' : dias === 0 ? 'Hoy' : `Hace ${dias} ${dias === 1 ? 'día' : 'días'}`}</td>
+                    <td>{ci ? <><span className={'chip' + (ci.respuesta === 'trabado' ? ' mal' : ci.respuesta === 'bien' ? ' ok' : '')}>{RESPUESTAS_CHECKIN[ci.respuesta as RespuestaCheckin]}</span><span className="nota"> {soloFecha(ci.created_at)}</span>{ci.comentario && <><br />{ci.comentario}</>}</> : <span className="nota">Sin respuesta</span>}</td>
+                    <td>{hechas} unidades terminadas<br /><span className="nota">{errs} errores por repasar</span></td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <h2>Correcciones pendientes ({conLinks.length})</h2>
+      <p>Las más viejas primero. Al guardar, el alumno ve la devolución en su panel y le llega un mail.</p>
+      {conLinks.map((e) => (
+        <div key={e.id} className="card">
+          <p>
+            <b>{e.titulo}</b> {e.unidad && <span className="chip">{e.unidad.replace('SIM-', 'Simulacro ')}</span>} de {e.profiles?.nombre}
+            {e.profiles?.profe_id === user.id && <span className="chip fuerte">Tu alumno</span>}. Enviada el {soloFecha(e.created_at)}.
+          </p>
+          {e.url && <p><a className="btn sec" href={e.url} target="_blank">Abrir la entrega</a></p>}
+          <form action={corregir}>
+            <input type="hidden" name="entrega_id" value={e.id} />
+            <GrabadorAudio alumnoId={e.user_id} entregaId={e.id} />
+            <label htmlFor={`c-${e.id}`}>Devolución escrita</label>
+            <textarea id={`c-${e.id}`} name="comentario" rows={5} placeholder="Qué hizo bien, dónde falló y qué repasar. Si grabaste un audio, puede quedar vacío." />
+            <label htmlFor={`e-${e.id}`}>Errores para su cuaderno (uno por línea)</label>
+            <textarea id={`e-${e.id}`} name="errores" rows={3} placeholder={'Al dividir por −2 no invirtió la desigualdad\nOlvidó verificar la solución de la ecuación con raíz'} />
+            <div className="grid">
+              <div><label>Puntaje de 0 a 10 (para simulacros)</label><input name="puntaje" inputMode="decimal" placeholder="7,5" /></div>
+              <div><label>Nota o comentario corto (opcional)</label><input name="nota" placeholder="Muy buen planteo" /></div>
+              <div><label>Minutos que te llevó</label><input name="minutos" type="number" min={1} /></div>
+            </div>
+            <button>Guardar corrección</button>
+          </form>
+        </div>
+      ))}
 
       <h2>Mis clases individuales</h2>
       <form action={publicarTurnos} className="card">
@@ -103,66 +189,46 @@ export default async function Profe() {
         <input id="link" name="link" type="url" placeholder="https://meet.google.com/abc-defg-hij" />
         <button>Publicar turno</button>
       </form>
-
-      {(turnos ?? []).length === 0 ? (
-        <p>No tenés turnos publicados.</p>
-      ) : (
-        <table>
-          <thead><tr><th>Cuándo</th><th>Alumno y tema</th><th>Link</th><th></th></tr></thead>
-          <tbody>
-            {(turnos ?? []).map((t) => {
-              const a = t.alumno_id ? alumno(t.alumno_id) : null
-              return (
-                <tr key={t.id}>
-                  <td style={{ textTransform: 'capitalize' }}>{fechaHora(t.inicio)}<br /><span className="nota">{t.duracion_min} min</span></td>
-                  <td>
-                    {a ? (
-                      <>
-                        <b>{a.nombre}</b>{a.whatsapp && <><br /><a href={`https://wa.me/${a.whatsapp.replace(/\D/g, '')}`}>WhatsApp {a.whatsapp}</a></>}
-                        <br /><span className="nota">{t.tema || 'Sin tema indicado'}</span>
-                      </>
-                    ) : <span className="chip">Libre</span>}
-                  </td>
-                  <td>
-                    <form action={cambiarLink} style={{ display: 'flex', gap: 6 }}>
-                      <input type="hidden" name="turno" value={t.id} />
-                      <input name="link" type="url" defaultValue={t.link ?? ''} placeholder="Link" style={{ margin: 0, minWidth: 160 }} />
-                      <button className="btn sec">Guardar</button>
-                    </form>
-                  </td>
-                  <td>
-                    {!t.alumno_id && (
-                      <form action={borrarTurno}><input type="hidden" name="turno" value={t.id} /><button className="btn sec">Borrar</button></form>
-                    )}
-                  </td>
-                </tr>
-              )
-            })}
-          </tbody>
-        </table>
+      {(turnos ?? []).length > 0 && (
+        <div style={{ overflowX: 'auto' }}>
+          <table>
+            <thead><tr><th>Cuándo</th><th>Alumno y tema</th><th>Link</th><th></th></tr></thead>
+            <tbody>
+              {(turnos ?? []).map((t) => {
+                const a = t.alumno_id ? reservados?.find((r) => r.id === t.alumno_id) : null
+                return (
+                  <tr key={t.id}>
+                    <td style={{ textTransform: 'capitalize' }}>{fechaHora(t.inicio)}<br /><span className="nota">{t.duracion_min} min</span></td>
+                    <td>{a ? <><b>{a.nombre}</b>{a.whatsapp && <><br /><a href={wa(a.whatsapp)}>WhatsApp {a.whatsapp}</a></>}<br /><span className="nota">{t.tema || 'Sin tema indicado'}</span></> : <span className="chip">Libre</span>}</td>
+                    <td>
+                      <form action={cambiarLink} style={{ display: 'flex', gap: 6 }}>
+                        <input type="hidden" name="turno" value={t.id} />
+                        <input name="link" type="url" defaultValue={t.link ?? ''} placeholder="Link" style={{ margin: 0, minWidth: 160 }} />
+                        <button className="btn sec">Guardar</button>
+                      </form>
+                    </td>
+                    <td>{!t.alumno_id && <form action={borrarTurno}><input type="hidden" name="turno" value={t.id} /><button className="btn sec">Borrar</button></form>}</td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
       )}
 
-      <h2>Correcciones pendientes ({conLinks.length})</h2>
-      <p>Las más viejas primero. Al guardar, el alumno ve la devolución en su panel y le llega un mail.</p>
-      {conLinks.map((e) => (
-        <div key={e.id} className="card">
-          <p>
-            <b>{e.titulo}</b> {e.unidad && <span className="chip">{e.unidad}</span>} de {e.profiles?.nombre}
-            {e.profiles?.whatsapp && <>, WhatsApp {e.profiles.whatsapp}</>}. Enviada el {soloFecha(e.created_at)}.
-          </p>
-          {e.url && <p><a className="btn sec" href={e.url} target="_blank">Abrir la entrega</a></p>}
-          <form action={corregir}>
-            <input type="hidden" name="entrega_id" value={e.id} />
-            <label>Devolución</label>
-            <textarea name="comentario" required rows={6} placeholder="Qué hizo bien, dónde falló y qué repasar (con unidad y ejercicios)" />
-            <div className="grid">
-              <div><label>Nota (opcional)</label><input name="nota" placeholder="7/10" /></div>
-              <div><label>Minutos que te llevó</label><input name="minutos" type="number" min={1} /></div>
-            </div>
-            <button>Guardar corrección</button>
-          </form>
+      <h2>Mi perfil</h2>
+      <form action={guardarPerfil} className="card">
+        <p style={{ marginTop: 0 }}>Tus alumnos ven tu foto, tu nombre y esta presentación en su panel, con un botón para escribirte por WhatsApp.</p>
+        <label>Foto</label>
+        <SubirFoto userId={user.id} actual={perfil.foto_url} />
+        <div className="grid">
+          <div><label htmlFor="p-nombre">Nombre</label><input id="p-nombre" name="nombre" defaultValue={perfil.nombre ?? ''} /></div>
+          <div><label htmlFor="p-wa">WhatsApp</label><input id="p-wa" name="whatsapp" defaultValue={perfil.whatsapp ?? ''} placeholder="291 555 1234" /></div>
         </div>
-      ))}
+        <label htmlFor="p-bio">Presentación corta</label>
+        <textarea id="p-bio" name="bio" rows={3} maxLength={300} defaultValue={perfil.bio ?? ''} placeholder="Profe de matemática hace 20 años. Me encanta cuando algo que parecía imposible sale." />
+        <button>Guardar perfil</button>
+      </form>
     </main>
   )
 }
