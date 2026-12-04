@@ -4,7 +4,7 @@ import { sbAdmin } from '@/lib/supabase/server'
 import { enviarMail, link } from '@/lib/mail'
 import { fechaHora, soloFecha } from '@/lib/fecha'
 import { proximaClaseAbierta } from '@/lib/clases-abiertas'
-import { MARCA } from '@/lib/marca'
+import { MARCA, linkWhatsapp } from '@/lib/marca'
 
 export const metadata = { title: `Clase abierta gratis | ${MARCA.nombre}`, description: 'Una vez por mes, una profe resuelve en vivo ejercicios del ingreso a la universidad. Gratis, con inscripción.' }
 export const dynamic = 'force-dynamic'
@@ -58,7 +58,10 @@ export default async function ClaseGratis({ searchParams }: { searchParams: Prom
           </form>
         </section>
       ) : (
-        <p className="card">Todavía no hay fecha para la próxima clase. Anotate al <Link href="/curso-gratis">curso gratis por mail</Link> y te avisamos cuando se abra la inscripción.</p>
+        <div className="card">
+          <p>Todavía no hay fecha para la próxima clase. Anotate al <Link href="/curso-gratis">curso gratis por mail</Link> y te avisamos cuando se abra la inscripción.</p>
+          {linkWhatsapp() && <p>También podés <a href={linkWhatsapp('Hola, quiero que me avisen de la próxima clase abierta gratis.')} target="_blank" rel="noopener">pedirnos por WhatsApp</a> que te avisemos.</p>}
+        </div>
       )}
       {!!grabadas?.length && (
         <>

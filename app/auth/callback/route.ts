@@ -6,5 +6,5 @@ export async function GET(req: Request) {
   const code = url.searchParams.get('code')
   const next = url.searchParams.get('next') ?? '/panel'
   if (code) await (await sb()).auth.exchangeCodeForSession(code)
-  return NextResponse.redirect(new URL(next.startsWith('/') ? next : '/panel', url.origin))
+  return NextResponse.redirect(new URL(next.startsWith('/') && !next.startsWith('//') ? next : '/panel', url.origin))
 }

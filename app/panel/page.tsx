@@ -65,11 +65,17 @@ async function reservarBienvenida(form: FormData) {
   revalidatePath('/panel')
 }
 
-export default async function Panel({ searchParams }: { searchParams: Promise<{ pago?: string }> }) {
+export default async function Panel({ searchParams }: { searchParams: Promise<{ pago?: string; diag?: string }> }) {
   const q = await searchParams
   const { s, user, perfil } = await usuario()
   if (!user) redirect('/login')
   await registrarActividad(user.id)
+  // Viene de "Guardalo en tu panel": el diagnóstico que hizo sin cuenta pasa a ser suyo.
+  if (q.diag && /^[0-9a-f-]{36}$/.test(q.diag)) {
+    const { data: d } = await sbAdmin().from('diagnosticos').update({ user_id: user.id }).eq('id', q.diag).is('user_id', null).select('respuestas').maybeSingle()
+    const u = d?.respuestas?._universidad
+    if (u === 'UNS' || u === 'UTN') await sbAdmin().from('profiles').update({ universidad: u, solo_matematica: !!d?.respuestas?._solo_matematica }).eq('id', user.id)
+  }
 
   const hace6dias = new Date(Date.now() - 6 * 864e5).toISOString()
   const [{ data: acc }, { data: entregas }, { data: clases }, { data: diag }, { data: puede }, saldo, { data: tutorias }, { data: proxTurno }, { data: hechas }, { count: errPend }, { data: ultimoCheckin }] = await Promise.all([

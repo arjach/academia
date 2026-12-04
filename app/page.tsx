@@ -5,16 +5,18 @@ import JuegosTarjetas from '@/components/JuegosTarjetas'
 import Profes from '@/components/Profes'
 import { profesPublicas } from '@/lib/profes'
 import { proximaClaseAbierta } from '@/lib/clases-abiertas'
+import { gruposActivos } from '@/lib/grupos-estudio'
 import { fechaHora } from '@/lib/fecha'
 import { MARCA } from '@/lib/marca'
 
 const FAQ = [
   ['¿Para qué ingreso sirve?', 'Para cualquier ingreso o curso de nivelación que tome la matemática y la física de la secundaria: números, álgebra, ecuaciones, funciones, logaritmos, trigonometría y geometría, y en física cinemática, dinámica, energía, hidrostática, calor, electricidad y óptica. Si rendís en la UNS o en la UTN Bahía Blanca, ya tenemos cargados sus temarios y tu plan marca qué entra en tu examen. Si es otra universidad, mandanos el cuadernillo y te decimos qué estudiar. Si tu carrera no tiene física, usás solo matemática.'],
   ['¿Las clases son en vivo?', 'Las dos cosas. El material, los ejercicios y las correcciones son a tu ritmo. En el programa completo hay una clase grupal en vivo por semana, que queda grabada. Y si querés atención solo para vos, podés reservar clases individuales de una hora con una profe, en el día y horario que te quede cómodo.'],
-  ['¿Quién corrige?', 'Profesoras de matemática y física. No es una corrección automática: leen tu resolución y te dicen qué hacer distinto.'],
+  ['¿Quién corrige?', 'Patricia y Romina Pérez, las profesoras de la academia. No es una corrección automática: leen tu resolución y te dicen qué hacer distinto.'],
   ['¿Y si ya compré packs y después quiero el programa?', 'Todo lo que pagaste se descuenta del programa completo. Nada se pierde.'],
   ['¿Puedo preguntar cuando me trabo?', 'Sí. Le sacás una foto al ejercicio y una profe te responde por escrito o por audio en menos de 24 horas. La primera consulta es de regalo; después hay packs de 5, y el programa completo incluye 10 por semana.'],
   ['¿Hay descuento si nos anotamos varios?', 'Sí: 15 % para grupos de 3 a 5 amigos y 25 % desde 6. Para colegios armamos convenios a medida. Pedí tu código en la página de grupos.'],
+  ['¿Cuándo empiezo?', 'Cuando quieras. El programa completo empieza el día que comprás y dura 10 semanas; los packs y las correcciones también se usan desde el primer día. Tu plan se arma con las semanas que te faltan para el examen, así que si rendís antes, se ajusta. Si no sabés la fecha de tu examen, escribinos y te ayudamos a buscarla.'],
   ['¿Cómo pago?', 'Con Mercado Pago: tarjeta, débito, dinero en cuenta o efectivo. El acceso se habilita apenas se acredita el pago.'],
   ['¿Tengo que estar en Bahía Blanca?', 'No, es todo online. Solo necesitás celular o computadora.'],
 ]
@@ -22,7 +24,8 @@ const FAQ = [
 export const revalidate = 300
 
 export default async function Home() {
-  const [profes, clase] = await Promise.all([profesPublicas(), proximaClaseAbierta()])
+  const [profes, clase, grupos] = await Promise.all([profesPublicas(), proximaClaseAbierta(), gruposActivos()])
+  const hayGrupos = grupos.some((g) => g.cupo > g.inscriptos)
   return (
     <>
       <section className="hero cuadricula">
@@ -100,12 +103,19 @@ export default async function Home() {
       <div className="seccion prosa">
         <h2>Quiénes corrigen</h2>
         <p>
-          Profesoras de matemática y de física con experiencia en secundaria y en preparación para el ingreso. Arman el material,
-          corrigen las entregas y dan las clases en vivo. Cada devolución es personal: qué hiciste bien, dónde está el error y qué
-          ejercicios hacer después.
+          Patricia y Romina Pérez, hermanas y profesoras. Patricia es docente jubilada y las dos siguen dando clases particulares en
+          Bahía Blanca, a la manera de siempre: con el cuaderno abierto y el tiempo que haga falta. Son ellas las que leen tus
+          trabajos. Cada devolución es personal: qué hiciste bien, dónde está el error y qué ejercicios hacer después.
         </p>
         <Profes profes={profes} />
-        <p>¿Preferís estudiar acompañado? Hay <Link href="/grupos-de-estudio">grupos de estudio de 4 a 6 alumnos</Link> con una profe fija, y una <Link href="/clase-gratis">clase abierta gratis</Link> por mes.</p>
+        <p><Link href="/quienes-somos">Conocé quiénes somos</Link></p>
+        {(hayGrupos || clase) && (
+          <p>
+            ¿Preferís estudiar acompañado?
+            {hayGrupos && <> Hay <Link href="/grupos-de-estudio">grupos de estudio de 4 a 6 alumnos</Link> con una profe fija.</>}
+            {clase && <> La próxima <Link href="/clase-gratis">clase abierta gratis</Link> es el {fechaHora(clase.inicio)}.</>}
+          </p>
+        )}
       </div>
 
       <div className="seccion faq">

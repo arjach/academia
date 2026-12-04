@@ -28,7 +28,7 @@ h1 { font-size: clamp(2rem, 4.5vw, 3.1rem); font-weight: 800; letter-spacing: -0
 h2 { font-size: clamp(1.45rem, 2.6vw, 1.9rem); font-weight: 800; margin-top: 1.6em; }
 h3 { font-size: 1.15rem; font-weight: 700; }
 p { margin: 0 0 1em; }
-main { max-width: 1040px; margin: 0 auto; padding: 32px 20px 72px; }
+main { max-width: 1040px; margin: 0 auto; padding: 32px 20px 104px; }
 
 /* Encabezado y pie */
 .top { background: var(--papel); border-bottom: 1px solid var(--linea); position: sticky; top: 0; z-index: 10; }
@@ -167,8 +167,7 @@ details summary { cursor: pointer; }
   .top nav a:not(.nav-panel) { padding: 8px; }
   .logo span { font-size: 1.05rem; }
 }
-@media (max-width: 420px) {
-  .logo span { display: none; }
+@media (max-width: 560px) {
   .top nav .nav-opc { display: none; }
 }
 @media (max-width: 560px) {
@@ -480,3 +479,9 @@ label.check input { width: auto; margin: 0; }
   .top nav a { font-size: .82rem; }
   .top nav a:not(.nav-panel) { padding: 8px 5px; }
 }
+
+.card.aviso { border-left: 4px solid var(--vertice); }
+.guardar-plan form { display: grid; gap: 6px; max-width: 420px; }
+.guardar-plan form button { justify-self: start; margin-top: 6px; }
+.wa-flotante.compacto { padding: 12px; }
+.wa-flotante.compacto span { display: none; }

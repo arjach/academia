@@ -3,7 +3,7 @@ import { usuario } from '@/lib/supabase/server'
 import { gruposActivos, type GrupoEstudio } from '@/lib/grupos-estudio'
 import { pesos } from '@/lib/unidades'
 import { soloFecha } from '@/lib/fecha'
-import { MARCA } from '@/lib/marca'
+import { MARCA, linkWhatsapp } from '@/lib/marca'
 
 export const metadata = { title: `Grupos de estudio y maratón pre-examen | ${MARCA.nombre}`, description: 'Grupos de 4 a 6 alumnos con una profe fija, y maratones intensivas la semana antes del examen de ingreso.' }
 export const dynamic = 'force-dynamic'
@@ -50,7 +50,11 @@ export default async function GruposDeEstudio() {
       )}
       <h2>Grupos abiertos</h2>
       {comunes.length ? <div className="grupos-grilla">{comunes.map((g) => <Tarjeta key={g.id} g={g} logueado={!!user} />)}</div>
-        : <p className="card">Ahora no hay grupos con lugar. Escribinos desde <Link href="/grupos">grupos y colegios</Link> si querés armar uno con tus amigos.</p>}
+        : <div className="card">
+            <p>Ahora no hay grupos con lugar. Los armamos a pedido: si te interesa, avisanos qué ingreso rendís y en qué horarios podés.</p>
+            {linkWhatsapp() && <a className="btn" href={linkWhatsapp('Hola, me interesa un grupo de estudio para el ingreso.')} target="_blank" rel="noopener">Quiero un grupo</a>}
+            <p className="nota">¿Son varios amigos? Mirá los <Link href="/grupos">descuentos para grupos</Link>.</p>
+          </div>}
       <p className="nota-legal">El precio cubre el período indicado en cada grupo. Al inscribirte aceptás los <Link href="/terminos">términos y condiciones</Link>.</p>
     </main>
   )

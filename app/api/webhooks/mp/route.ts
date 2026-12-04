@@ -25,7 +25,8 @@ export async function POST(req: Request) {
   if (pago.status === 'approved') {
     if (Math.round(pago.transaction_amount) < compra.monto_ars) return NextResponse.json({ error: 'monto distinto' }, { status: 400 })
     await admin.from('compras').update({ estado: 'aprobada', mp_payment_id: String(pago.id) }).eq('id', compra.id)
-    const unidades: string[] = compra.productos?.unidades ?? []
+    const unidades: string[] = compra.unidades?.length ? compra.unidades : compra.productos?.unidades ?? []
+    const nombre = compra.unidades?.length ? `Packs ${compra.unidades.join(', ')}` : compra.productos?.nombre
     if (unidades.length) {
       await admin.from('accesos').upsert(unidades.map((u) => ({ user_id: compra.user_id, unidad: u })), { ignoreDuplicates: true })
     }
@@ -38,8 +39,8 @@ export async function POST(req: Request) {
     const tipo = compra.productos?.tipo
     const extra = tipo === 'programa' ? '<p>Lo primero: reservá tu entrevista de bienvenida de 15 minutos con tu profe, desde tu panel.</p>'
       : tipo === 'grupo' || tipo === 'maraton' ? '<p>En tu panel vas a ver el horario y el link para entrar a las clases.</p>' : ''
-    await enviarMail(u.user?.email, `Ya tenés: ${compra.productos?.nombre}`,
-      `<p>¡Gracias por tu compra! Ya está habilitado <b>${compra.productos?.nombre}</b>.</p>${extra}${link('/panel', 'Ir a mi panel')}`)
+    await enviarMail(u.user?.email, `Ya tenés: ${nombre}`,
+      `<p>¡Gracias por tu compra! Ya está habilitado <b>${nombre}</b>.</p>${extra}${link('/panel', 'Ir a mi panel')}`)
     if (tipo === 'grupo' || tipo === 'maraton') {
       const { data: g } = await admin.from('grupos_estudio').select('profe_id, nombre').eq('producto_id', compra.producto_id).single()
       const { data: alumno } = await admin.from('profiles').select('nombre').eq('id', compra.user_id).single()
