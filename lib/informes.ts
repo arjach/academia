@@ -1,13 +1,14 @@
+import { unidadesDelIngreso } from './ingresos'
 import { sbAdmin } from './supabase/server'
 import { enviarMail, link } from './mail'
-import { armarPlan, semanasHasta, type Resultado } from './plan'
+import { ORDEN, armarPlan, semanasHasta, type Resultado } from './plan'
 import { UNIDADES } from './unidades'
 import { fechaHora, soloFecha } from './fecha'
 import { MARCA } from './marca'
 
 const SITE = () => process.env.NEXT_PUBLIC_SITE_URL ?? ''
 
-type Alumno = { id: string; nombre: string | null; fecha_examen: string | null; solo_matematica: boolean; profe_id: string | null; email_familia: string | null; ultima_actividad: string | null; avisado_inactivo_at: string | null }
+type Alumno = { id: string; nombre: string | null; fecha_examen: string | null; solo_matematica: boolean; universidad?: string | null; profe_id: string | null; email_familia: string | null; ultima_actividad: string | null; avisado_inactivo_at: string | null }
 
 async function mails() {
   const { data } = await sbAdmin().auth.admin.listUsers({ perPage: 1000 })
@@ -39,7 +40,7 @@ export async function mensajesDelLunes() {
       admin.from('turnos').select('inicio').eq('alumno_id', a.id).gt('inicio', new Date().toISOString()).order('inicio').limit(1).maybeSingle(),
       a.profe_id ? admin.from('profiles').select('nombre').eq('id', a.profe_id).single() : Promise.resolve({ data: null }),
     ])
-    const semana = diag ? armarPlan(diag.resultado as Resultado, a.fecha_examen ? semanasHasta(a.fecha_examen) : 10, a.solo_matematica)[0] : null
+    const semana = diag ? armarPlan(diag.resultado as Resultado, a.fecha_examen ? semanasHasta(a.fecha_examen) : 10, a.solo_matematica, a.universidad as any)[0] : null
     const tareas = semana
       ? semana.simulacro
         ? 'Esta semana toca hacer trabajos prácticos completos y repasar tus errores.'
@@ -121,7 +122,7 @@ export async function informesMensuales(soloAlumno?: string) {
     }).join('')
     const html =
       parrafo(`Hola. Les compartimos el resumen del último mes de ${a.nombre ?? 'su hijo o hija'} en ${MARCA.nombre}.`) +
-      parrafo(`<b>Unidades terminadas este mes:</b> ${unidadesMes.length ? unidadesMes.join(', ') : 'ninguna todavía'}. En total lleva ${nTotal} de ${a.solo_matematica ? 8 : 16}.`) +
+      parrafo(`<b>Unidades terminadas este mes:</b> ${unidadesMes.length ? unidadesMes.join(', ') : 'ninguna todavía'}. En total lleva ${nTotal} de ${unidadesDelIngreso(a.universidad as any, a.solo_matematica, ORDEN).length}.`) +
       (entregas ? parrafo('<b>Trabajos corregidos:</b>') + `<ul>${entregas}</ul>` : parrafo('Este mes no mandó trabajos para corregir.')) +
       ((clases ?? []).length ? parrafo(`<b>Clases individuales:</b> ${(clases ?? []).length}.`) : '') +
       (reforzar.length ? parrafo(`<b>Temas para reforzar:</b> ${reforzar.join(', ')}.`) : '') +

@@ -7,6 +7,7 @@ import { leerUnidad } from '@/lib/contenido'
 import { registrarActividad } from '@/lib/seguimiento'
 import { UNIDADES } from '@/lib/unidades'
 import Profes from '@/components/Profes'
+import IngresoChips from '@/components/IngresoChips'
 import VideosUnidad from '@/components/VideosUnidad'
 import { profesPublicas, profesDeUnidad } from '@/lib/profes'
 
@@ -54,6 +55,12 @@ export default async function Material({ params }: { params: Promise<{ unidad: s
         {/^[MF]\d$/.test(codigo) && <Link href={`/practica/${codigo}`} className="btn">Practicar con corrección al instante</Link>}
       </p>
       {explican.length > 0 && <div className="explican"><span>Te acompañan en esta unidad</span><Profes profes={explican} compacto /></div>}
+      {/^[MF]\d$/.test(codigo) && (
+        <details className="ingreso-box" open={!!(perfil as any)?.universidad}>
+          <summary>Qué entra de esta unidad en {(perfil as any)?.universidad ? `el ingreso de la ${(perfil as any).universidad}` : 'cada ingreso'}</summary>
+          <IngresoChips unidad={codigo} detalle universidad={(perfil as any)?.universidad} />
+        </details>
+      )}
       <VideosUnidad unidad={codigo} />
       <article className="material">
         {md ? <Md>{md}</Md> : <p>El material de esta unidad se está cargando.</p>}

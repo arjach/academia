@@ -422,3 +422,15 @@ tr.apagado { opacity: .5; }
 label.check { display: flex; gap: 8px; align-items: center; margin: 4px 0 14px; }
 label.check input { width: auto; margin: 0; }
 .card.apagado { opacity: .55; }
+
+/* Qué entra en cada ingreso */
+.ingreso-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.chip.ingreso { font-size: .75rem; padding: 1px 8px; margin: 0; }
+.chip.ingreso.completa { background: var(--pizarron); color: #FFF7EC; }
+.chip.ingreso.parcial { background: var(--verde-claro); color: var(--verde-oscuro); box-shadow: inset 0 0 0 1px var(--pizarron); }
+.chip.ingreso.complementaria { background: var(--cuadricula); color: var(--tinta-suave); }
+.ingreso-detalle p { margin: 6px 0; max-width: 70ch; }
+.ingreso-box { background: #fff; border: 1px solid var(--linea); border-radius: 12px; padding: 10px 14px; margin: 0 0 16px; }
+.ingreso-box summary { cursor: pointer; font-weight: 700; color: var(--verde-oscuro); }
+.material blockquote { margin: 8px 0 14px; padding: 8px 14px; border-left: 4px solid var(--vertice); background: var(--vertice-claro); border-radius: 0 10px 10px 0; color: var(--tinta); }
+.material blockquote p { margin: 0; }

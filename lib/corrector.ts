@@ -17,7 +17,10 @@ function numero(txt: string): number[] | null {
   const pm = s.startsWith('±')
   if (pm) s = s.slice(1).trim()
   s = s.replace(/\s*[×x*]\s*10\s*\^\s*/i, 'E') // 4,5 × 10^-4 → 4,5E-4
-  s = s.replace(/\s*[a-zA-DF-ZµμΩ°%][^]*$/, '') // unidades y texto al final: "m/s", "°C", "hacia abajo"
+  const cola = s.match(/\s*[a-zA-DF-ZµμΩ°%][^]*$/)?.[0] ?? ''
+  // "27° 21′ 0″": si después de la unidad hay otro número, no es un resultado simple (m/s^2 o cm3 sí valen).
+  if (/\d/.test(cola.replace(/\^-?\d+/g, '').replace(/[a-zA-Z]\d/g, ''))) return null
+  s = s.slice(0, s.length - cola.length) // unidades y texto al final: "m/s", "°C", "hacia abajo"
   s = s.replace(/\s+/g, '')
   const m = s.match(/^(-?)(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d+))?(?:\/(\d+(?:,\d+)?))?(?:E(-?\d+))?$/)
   if (!m) return null

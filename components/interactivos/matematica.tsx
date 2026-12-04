@@ -29,7 +29,7 @@ export function Intervalos() {
         <Opciones etiqueta="Extremo derecho" valor={cd ? 'si' : 'no'} opciones={[['si', 'Derecho cerrado'], ['no', 'Derecho abierto']]} onChange={(v) => setCd(v === 'si')} />
       </>}
       resultado={<>
-        <span className="formula">{ci ? '[' : '('}{num(lo)}; {num(hi)}{cd ? ']' : ')'}</span>
+        <span className="formula">{ci ? '[' : '('}{num(lo)}, {num(hi)}{cd ? ']' : ')'}</span>
         <span>los x que cumplen {num(lo)} {ci ? '≤' : '<'} x {cd ? '≤' : '<'} {num(hi)}</span>
       </>}
     >

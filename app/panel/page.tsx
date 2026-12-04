@@ -4,7 +4,8 @@ import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
 import PlanTabla from '@/components/PlanTabla'
 import ParabolaAvance from '@/components/ParabolaAvance'
-import { armarPlan, semanasHasta, type Resultado } from '@/lib/plan'
+import { armarPlan, semanasHasta, ORDEN, type Resultado } from '@/lib/plan'
+import { unidadesDelIngreso } from '@/lib/ingresos'
 import { fechaCorta, fechaHora, soloFecha } from '@/lib/fecha'
 import { enviarMail, link } from '@/lib/mail'
 import { usuario, saldoAcumulado, sbAdmin } from '@/lib/supabase/server'
@@ -18,6 +19,7 @@ async function guardarExamen(form: FormData) {
   await s.from('profiles').update({
     fecha_examen: String(form.get('fecha') ?? '') || null,
     solo_matematica: form.get('solo_mat') === 'on',
+    universidad: ['UNS', 'UTN'].includes(String(form.get('universidad'))) ? String(form.get('universidad')) : null,
   }).eq('id', user.id)
   revalidatePath('/panel')
 }
@@ -123,8 +125,9 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
 
   const unidades = (acc ?? []).map((a) => a.unidad).filter((u) => UNIDADES[u]).sort()
   const terminadas = new Set((hechas ?? []).map((h) => h.unidad))
-  const total = perfil?.solo_matematica ? 8 : 16
-  const nHechas = [...terminadas].filter((u) => /^[MF]\d$/.test(u) && (!perfil?.solo_matematica || u.startsWith('M'))).length
+  const delIngreso = unidadesDelIngreso((perfil as any)?.universidad, !!perfil?.solo_matematica, ORDEN)
+  const total = delIngreso.length
+  const nHechas = [...terminadas].filter((u) => delIngreso.includes(u)).length
   const corregidas = lista.filter((e) => e.estado === 'corregida').length
   const wa = (n: string) => `https://wa.me/${n.replace(/\D/g, '')}`
 
@@ -215,6 +218,11 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
       <h2>Mi plan de estudio</h2>
       <form action={guardarExamen} className="card" style={{ display: 'flex', gap: 12, alignItems: 'end', flexWrap: 'wrap' }}>
         <div><label>Fecha de tu examen</label><input type="date" name="fecha" defaultValue={perfil?.fecha_examen ?? ''} style={{ margin: 0 }} /></div>
+        <div><label htmlFor="univ">¿Dónde rendís?</label>
+          <select id="univ" name="universidad" defaultValue={(perfil as any)?.universidad ?? ''} style={{ margin: 0 }}>
+            <option value="">Todavía no sé</option><option value="UNS">UNS</option><option value="UTN">UTN Bahía Blanca</option>
+          </select>
+        </div>
         <label style={{ fontWeight: 400 }}><input type="checkbox" name="solo_mat" defaultChecked={!!perfil?.solo_matematica} style={{ width: 'auto', marginRight: 6 }} />Mi carrera no tiene física</label>
         <button>Guardar</button>
       </form>
@@ -222,9 +230,9 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
         <>
           <p>
             {perfil?.fecha_examen ? `Faltan ${semanasHasta(perfil.fecha_examen)} semanas.` : 'Sin fecha cargada, el plan es de 10 semanas.'} Las unidades marcadas
-            “a fondo” son las que te costaron en el diagnóstico.
+            “a fondo” son las que te costaron en el diagnóstico.{(perfil as any)?.universidad ? ` El plan incluye solo lo que entra en el ingreso de la ${(perfil as any).universidad}.` : ' Elegí dónde rendís y el plan se ajusta a lo que entra en tu examen.'}
           </p>
-          <PlanTabla plan={armarPlan(diag.resultado as Resultado, perfil?.fecha_examen ? semanasHasta(perfil.fecha_examen) : 10, !!perfil?.solo_matematica)} />
+          <PlanTabla plan={armarPlan(diag.resultado as Resultado, perfil?.fecha_examen ? semanasHasta(perfil.fecha_examen) : 10, !!perfil?.solo_matematica, (perfil as any)?.universidad)} />
         </>
       ) : (
         <p>Hacé el <Link href="/diagnostico">diagnóstico</Link> y tu plan se arma solo según lo que te falta.</p>

@@ -8,6 +8,7 @@ import { cotizacion, aPesos } from '@/lib/precios'
 import Interactivo from '@/components/interactivos'
 import { CON_INTERACTIVO } from '@/lib/interactivos'
 import Profes from '@/components/Profes'
+import IngresoChips from '@/components/IngresoChips'
 import VideosUnidad from '@/components/VideosUnidad'
 import { profesPublicas, profesDeUnidad } from '@/lib/profes'
 
@@ -57,6 +58,8 @@ export default async function TemarioUnidad({ params }: { params: Promise<{ unid
 
       <h2>{codigo === 'SIM' ? 'Qué incluye' : 'Temas'}</h2>
       <ol className="temas">{t.temas.map((x) => <li key={x}>{x}</li>)}</ol>
+
+      {/^[MF]\d$/.test(codigo) && <><h2>¿Entra en tu ingreso?</h2><IngresoChips unidad={codigo} detalle /></>}
 
       {explican.length > 0 && <><h2>Quién te la explica</h2><Profes profes={explican} /></>}
       <VideosUnidad unidad={codigo} max={1} />

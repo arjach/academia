@@ -1,10 +1,12 @@
+import { unidadesDelIngreso, type Universidad } from './ingresos'
+
 // Plan de estudio automático a partir del diagnóstico. Sin dependencias de servidor:
 // se usa tanto en el resultado del diagnóstico como en el panel.
 export type Resultado = Record<string, { bien: number; total: number }>
 export type Semana = { n: number; unidades: { codigo: string; foco: 'a fondo' | 'repaso' }[]; simulacro: boolean }
 
 // Orden de estudio: primero la base de matemática, y la física cuando ya tiene las herramientas.
-const ORDEN = ['M1', 'M2', 'M3', 'M6', 'F1', 'M4', 'F2', 'M5', 'F3', 'F4', 'M7', 'F5', 'M8', 'F6', 'F7', 'F8']
+export const ORDEN = ['M1', 'M2', 'M3', 'M6', 'F1', 'M4', 'F2', 'M5', 'F3', 'F4', 'M7', 'F5', 'M8', 'F6', 'F7', 'F8']
 
 export const esFloja = (r?: { bien: number; total: number }) => !r || r.bien / r.total < 0.7
 
@@ -13,10 +15,10 @@ export function semanasHasta(fecha: string | Date) {
 }
 
 // Las unidades flojas pesan el doble. Con 3 semanas o más, la última queda para trabajos prácticos.
-export function armarPlan(res: Resultado, semanas: number, soloMatematica = false): Semana[] {
+export function armarPlan(res: Resultado, semanas: number, soloMatematica = false, universidad?: Universidad | null): Semana[] {
   const n = Math.max(1, Math.min(20, Math.round(semanas)))
   const slots = n >= 3 ? n - 1 : n
-  const items = ORDEN.filter((c) => !soloMatematica || c.startsWith('M')).map((c) => {
+  const items = unidadesDelIngreso(universidad, soloMatematica, ORDEN).map((c) => {
     const floja = esFloja(res[c])
     return { codigo: c, foco: (floja ? 'a fondo' : 'repaso') as 'a fondo' | 'repaso', peso: floja ? 2 : 1 }
   })
