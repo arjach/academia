@@ -6,7 +6,7 @@ import { MARCA } from '@/lib/marca'
 
 export const metadata = {
   title: `Curso gratis: 7 errores que hacen desaprobar el ingreso | ${MARCA.nombre}`,
-  description: 'Una lección corta por día, durante 7 días, con los errores más comunes de matemática y física en el ingreso a la UNS y la UTN.',
+  description: 'Una lección corta por día, durante 7 días, con los errores más comunes de matemática y física en el ingreso a la universidad.',
 }
 
 async function anotarse(form: FormData) {

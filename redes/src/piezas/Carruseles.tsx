@@ -247,12 +247,12 @@ export function P01() {
   const total = 6
   const slides = [
     <Slide key={0} n={1} total={total}>
-      <Portada titulo={<>Te preparamos para el ingreso a la <Resaltado>UNS</Resaltado> y la <Resaltado>UTN</Resaltado></>} sub="Matemática y física para el ingreso a la universidad. Desde Bahía Blanca, online y presencial." />
+      <Portada titulo={<>Te preparamos para el ingreso a la <Resaltado>universidad</Resaltado></>} sub="Matemática y física. Desde Bahía Blanca, online y presencial." />
     </Slide>,
     <Slide key={1} n={2} total={total}>
       <H1>Qué preparamos</H1>
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 34 }}>
-        {[['Matemática', 'Ingreso a la UNS y a la UTN Bahía Blanca'], ['Física', 'Ingreso a las carreras de la UNS que la piden'], ['Previas de Matemática', 'Repaso para las mesas de 4.º a 6.º año']].map(([t, s]) => (
+        {[['Matemática', 'Para cualquier ingreso o curso de nivelación'], ['Física', 'Para las carreras que la piden'], ['UNS y UTN Bahía Blanca', 'Sus temarios ya están cargados: tu plan marca qué entra']].map(([t, s]) => (
           <div key={t} style={{ background: '#fff', border: `4px solid ${C.cuadricula}`, borderRadius: 28, padding: '30px 36px' }}>
             <div style={{ fontFamily: F.titulo, fontWeight: 800, fontSize: 64, color: C.pizarron }}>{t}</div>
             <div style={{ fontSize: 44, marginTop: 6 }}>{s}</div>

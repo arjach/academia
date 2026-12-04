@@ -10,7 +10,7 @@ import { MARCA, linkWhatsapp } from '@/lib/marca'
 import BotonWhatsapp from '@/components/BotonWhatsapp'
 
 const titulo = `${MARCA.nombre} | Ingreso a la universidad`
-const descripcion = 'Diagnóstico gratis de matemática y física para el ingreso a la UNS y la UTN. Material completo y profesoras que corrigen tu trabajo.'
+const descripcion = 'Diagnóstico gratis de matemática y física para el ingreso a la universidad. Material completo y profesoras que corrigen tu trabajo. Con los temarios de la UNS y la UTN Bahía Blanca.'
 
 export const metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'),
@@ -39,6 +39,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               <Link href="/diagnostico">Diagnóstico</Link>
               <Link href="/temario" className="nav-opc">Temario</Link>
               <Link href="/juegos" className="nav-opc">Juegos</Link>
+              <Link href="/quienes-somos"><span className="nav-largo">Quiénes somos</span><span className="nav-corto">Nosotros</span></Link>
               <Link href="/tienda">Precios</Link>
               <Link href="/panel" className="nav-panel">Mi panel</Link>
             </nav>

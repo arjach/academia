@@ -1,7 +1,7 @@
 // Datos de marca y legales en un solo lugar.
 export const MARCA = {
   nombre: 'Academia Parábola',
-  bajada: 'Matemática y física para el ingreso a la UNS y la UTN',
+  bajada: 'Matemática y física para el ingreso a la universidad',
   frase: 'Llegá al punto más alto',
   whatsapp: '5492916426370', // sin + ni espacios. Vacío = no se muestra el botón.
   // Datos del titular que factura. Se muestran en Términos, Privacidad y el pie.

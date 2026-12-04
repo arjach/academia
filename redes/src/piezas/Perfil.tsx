@@ -93,7 +93,7 @@ export const NOMBRES_DESTACADAS = DESTACADAS.map((d) => d.titulo)
 
 // ---------- Portadas de los reels (se ven bien recortadas 3:4 en la grilla) ----------
 export const PORTADAS: Record<string, { arriba: string; grande: string; formula?: boolean }> = {
-  R01: { arriba: 'Ingreso UNS y UTN · Bahía Blanca', grande: '¿Qué es Academia Parábola?' },
+  R01: { arriba: 'Ingreso a la universidad · Bahía Blanca', grande: '¿Qué es Academia Parábola?' },
   R03: { arriba: 'El error más común', grande: '-3^2 = 9 \\ ?', formula: true },
   R04: { arriba: 'Física del ingreso', grande: '¿Se cae o se queda?' },
   R06: { arriba: 'Desafío', grande: '¿Cuántas sacás en un minuto?' },

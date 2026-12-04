@@ -99,7 +99,7 @@ export default function Diagnostico() {
         <fieldset>
           <legend>¿Dónde vas a rendir el ingreso?</legend>
           <div className="diag-opciones">
-            {([['UNS', 'UNS'], ['UTN', 'UTN Bahía Blanca'], ['', 'Todavía no sé']] as const).map(([v, t]) => (
+            {([['UNS', 'UNS'], ['UTN', 'UTN Bahía Blanca'], ['', 'Otra universidad o todavía no sé']] as const).map(([v, t]) => (
               <label key={t} className="opcion"><input type="radio" name="univ" checked={univ === v} onChange={() => { setUniv(v); setResp({}) }} />{t}</label>
             ))}
           </div>

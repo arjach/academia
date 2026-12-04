@@ -6,7 +6,7 @@ import { fechaHora, soloFecha } from '@/lib/fecha'
 import { proximaClaseAbierta } from '@/lib/clases-abiertas'
 import { MARCA } from '@/lib/marca'
 
-export const metadata = { title: `Clase abierta gratis | ${MARCA.nombre}`, description: 'Una vez por mes, una profe resuelve en vivo ejercicios del ingreso a la UNS y la UTN. Gratis, con inscripción.' }
+export const metadata = { title: `Clase abierta gratis | ${MARCA.nombre}`, description: 'Una vez por mes, una profe resuelve en vivo ejercicios del ingreso a la universidad. Gratis, con inscripción.' }
 export const dynamic = 'force-dynamic'
 
 async function anotarse(form: FormData) {

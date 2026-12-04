@@ -220,7 +220,7 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
         <div><label>Fecha de tu examen</label><input type="date" name="fecha" defaultValue={perfil?.fecha_examen ?? ''} style={{ margin: 0 }} /></div>
         <div><label htmlFor="univ">¿Dónde rendís?</label>
           <select id="univ" name="universidad" defaultValue={(perfil as any)?.universidad ?? ''} style={{ margin: 0 }}>
-            <option value="">Todavía no sé</option><option value="UNS">UNS</option><option value="UTN">UTN Bahía Blanca</option>
+            <option value="">Otra universidad o todavía no sé</option><option value="UNS">UNS</option><option value="UTN">UTN Bahía Blanca</option>
           </select>
         </div>
         <label style={{ fontWeight: 400 }}><input type="checkbox" name="solo_mat" defaultChecked={!!perfil?.solo_matematica} style={{ width: 'auto', marginRight: 6 }} />Mi carrera no tiene física</label>

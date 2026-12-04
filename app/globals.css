@@ -38,6 +38,10 @@ main { max-width: 1040px; margin: 0 auto; padding: 32px 20px 72px; }
 .top nav a { text-decoration: none; color: var(--tinta); padding: 8px 12px; border-radius: 8px; font-weight: 700; font-size: .95rem; }
 .top nav a:hover { background: var(--verde-claro); }
 .top nav .nav-panel { border: 1.5px solid var(--pizarron); color: var(--pizarron); }
+.top nav a, .logo span { white-space: nowrap; }
+.nav-corto { display: none; }
+@media (max-width: 980px) { .nav-largo { display: none; } .nav-corto { display: inline; } }
+@media (max-width: 700px) { .logo span { display: none; } }
 .pie { background: var(--verde-oscuro); color: #DDE8DF; }
 .pie-in { max-width: 1040px; margin: 0 auto; padding: 36px 20px; }
 .pie a { color: var(--vertice); }
@@ -471,3 +475,8 @@ label.check input { width: auto; margin: 0; }
 .qs-cierre .btn { background: var(--vertice); color: var(--tinta); }
 .qs-cierre .btn.sec { background: transparent; color: #FFF7EC; box-shadow: inset 0 0 0 1.5px #FFF7EC; }
 @media (max-width: 560px) { .qs-juampi { flex-direction: column; } }
+@media (max-width: 380px) {
+  .top-in { padding-left: 12px; padding-right: 12px; }
+  .top nav a { font-size: .82rem; }
+  .top nav a:not(.nav-panel) { padding: 8px 5px; }
+}

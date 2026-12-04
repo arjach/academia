@@ -9,7 +9,7 @@ import { fechaHora } from '@/lib/fecha'
 import { MARCA } from '@/lib/marca'
 
 const FAQ = [
-  ['¿Para qué ingreso sirve?', 'Está pensado para el ingreso a la UNS y a la UTN Bahía Blanca: matemática (números, álgebra, ecuaciones, funciones, logaritmos, trigonometría y geometría) y física (cinemática, dinámica, energía, hidrostática, calor, electricidad y óptica). Si tu carrera no tiene física, usás solo matemática.'],
+  ['¿Para qué ingreso sirve?', 'Para cualquier ingreso o curso de nivelación que tome la matemática y la física de la secundaria: números, álgebra, ecuaciones, funciones, logaritmos, trigonometría y geometría, y en física cinemática, dinámica, energía, hidrostática, calor, electricidad y óptica. Si rendís en la UNS o en la UTN Bahía Blanca, ya tenemos cargados sus temarios y tu plan marca qué entra en tu examen. Si es otra universidad, mandanos el cuadernillo y te decimos qué estudiar. Si tu carrera no tiene física, usás solo matemática.'],
   ['¿Las clases son en vivo?', 'Las dos cosas. El material, los ejercicios y las correcciones son a tu ritmo. En el programa completo hay una clase grupal en vivo por semana, que queda grabada. Y si querés atención solo para vos, podés reservar clases individuales de una hora con una profe, en el día y horario que te quede cómodo.'],
   ['¿Quién corrige?', 'Profesoras de matemática y física. No es una corrección automática: leen tu resolución y te dicen qué hacer distinto.'],
   ['¿Y si ya compré packs y después quiero el programa?', 'Todo lo que pagaste se descuenta del programa completo. Nada se pierde.'],

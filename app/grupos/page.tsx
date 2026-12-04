@@ -6,7 +6,7 @@ import { MARCA } from '@/lib/marca'
 
 export const metadata = {
   title: `Grupos y colegios | ${MARCA.nombre}`,
-  description: 'Descuentos para grupos de amigos y convenios con colegios para preparar el ingreso a la UNS y la UTN.',
+  description: 'Descuentos para grupos de amigos y convenios con colegios para preparar el ingreso a la universidad.',
 }
 
 async function pedir(form: FormData) {
@@ -57,7 +57,7 @@ export default async function Grupos({ searchParams }: { searchParams: Promise<{
           <h2>Colegios y profesores</h2>
           <p className="grupos-desc">Convenio a medida</p>
           <p className="grupos-pct">A medida</p>
-          <p>Diagnóstico para todo el curso, informe por alumno para el colegio y una charla gratis sobre cómo es el ingreso a la UNS y a la UTN.</p>
+          <p>Diagnóstico para todo el curso, informe por alumno para el colegio y una charla gratis sobre cómo es el ingreso a la universidad.</p>
         </article>
       </div>
 
