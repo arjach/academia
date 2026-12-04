@@ -154,11 +154,12 @@ export function Contador({ de, a, desde, hasta, decimales = 0, sufijo = '', styl
 // Cierre: logo, nombre, llamado a la acción y sitio.
 export function Cierre({ cta }: { cta: string }) {
   const f = useCurrentFrame()
+  const { height } = useVideoConfig()
   const e = useEntrada(14)
   const e2 = useEntrada(24)
   return (
     <Cuaderno>
-      <AbsoluteFill style={{ alignItems: 'center', justifyContent: 'center', padding: '250px 120px 380px 80px', gap: 40 }}>
+      <AbsoluteFill style={{ alignItems: 'center', justifyContent: 'center', padding: height > 1500 ? '250px 120px 380px 80px' : '80px', gap: 40 }}>
         <ParabolaIntro size={300} />
         <div style={{ fontFamily: F.titulo, fontWeight: 800, fontSize: 76, color: C.verde, opacity: e, transform: `translateY(${(1 - e) * 20}px)` }}>{NOMBRE}</div>
         <div style={{ fontFamily: F.titulo, fontWeight: 800, fontSize: 58, color: C.tinta, background: C.vertice, borderRadius: 24, padding: '22px 40px', textAlign: 'center', opacity: e2, transform: `scale(${0.9 + 0.1 * e2})` }}>{cta}</div>
@@ -185,5 +186,6 @@ export function Slide({ n, total, children, fuente = true, pie }: { n: number; t
 
 // Recuadro del área útil del reel (dentro de las zonas seguras).
 export function Seguro({ children, style }: { children: ReactNode; style?: CSSProperties }) {
-  return <AbsoluteFill style={{ padding: '250px 120px 380px 80px', ...style }}>{children}</AbsoluteFill>
+  const { height } = useVideoConfig()
+  return <AbsoluteFill style={{ padding: height > 1500 ? '250px 120px 380px 80px' : '110px 80px 120px 80px', ...style }}>{children}</AbsoluteFill>
 }

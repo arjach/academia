@@ -12,7 +12,7 @@ mkdirSync(salida, { recursive: true })
 
 const pubs = JSON.parse(readFileSync(path.join(dir, 'publicaciones.json'), 'utf8'))
 const pedidas = process.argv.slice(2)
-const lista = pedidas.length ? pubs.filter((p) => pedidas.includes(p.id)) : pubs
+const lista = pedidas.length ? pedidas.map((id) => pubs.find((p) => p.id === id) ?? { id, tipo: 'reel' }) : pubs
 const browserExecutable = process.env.CHROME ?? null
 
 const serveUrl = await bundle({ entryPoint: path.join(dir, 'src', 'index.ts') })
