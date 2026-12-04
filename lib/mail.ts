@@ -10,7 +10,7 @@ export async function enviarMail(para: string | null | undefined, asunto: string
       body: JSON.stringify({
         from: process.env.MAIL_FROM ?? `${MARCA.nombre} <onboarding@resend.dev>`,
         to: para, subject: asunto, html,
-        ...(process.env.MAIL_REPLY_TO ? { reply_to: process.env.MAIL_REPLY_TO } : {}),
+        reply_to: process.env.MAIL_REPLY_TO || MARCA.email,
       }),
     })
   } catch (e) {

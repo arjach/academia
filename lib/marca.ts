@@ -7,9 +7,9 @@ export const MARCA = {
   // Datos del titular que factura. Se muestran en Términos, Privacidad y el pie.
   // Mientras estén vacíos, las páginas legales muestran "dato a completar".
   titular: '', // nombre y apellido o razón social
-  cuit: '',
-  domicilio: '', // domicilio fiscal o comercial
-  email: '', // mail de contacto, ej.: 'hola@academiaparabola.com.ar'
+  cuit: '20-40941631-5',
+  domicilio: 'Washington 990, Bahía Blanca', // domicilio comercial (donde se dan las clases presenciales)
+  email: 'academiaparabola@gmail.com', // mail de contacto
   ciudad: 'Bahía Blanca, provincia de Buenos Aires',
 }
 
