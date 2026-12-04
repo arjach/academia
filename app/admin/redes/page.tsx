@@ -2,7 +2,8 @@ import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
 import { usuario, sbAdmin } from '@/lib/supabase/server'
 import { cuenta, instagramConfigurado, publicar, type Publicacion } from '@/lib/instagram'
-import { desdeFormulario, fechaCorta, soloHora } from '@/lib/fecha'
+import { desdeFormulario, soloFecha, soloHora } from '@/lib/fecha'
+import BotonEnviar from '@/components/BotonEnviar'
 
 export const maxDuration = 300
 
@@ -106,7 +107,7 @@ export default async function Redes() {
                 <span className="chip">{p.id} · {p.tipo}</span> <b>{p.titulo}</b>
               </p>
               <p style={{ margin: '6px 0' }}>
-                {fechaCorta(p.fecha)} a las {soloHora(p.fecha)} · <b>{ETIQUETA[p.estado]}</b>
+                {soloFecha(p.fecha)} a las {soloHora(p.fecha)} · <b>{ETIQUETA[p.estado]}</b>
                 {p.permalink && <> · <a href={p.permalink} target="_blank" rel="noreferrer">Ver en Instagram</a></>}
               </p>
               {p.error && <p style={{ color: '#B3412E' }}>{p.error}</p>}
@@ -124,22 +125,22 @@ export default async function Redes() {
                 <div style={{ display: 'flex', gap: 8, alignItems: 'end', flexWrap: 'wrap' }}>
                   <div><label htmlFor={`dia-${p.id}`}>Día</label><input id={`dia-${p.id}`} type="date" name="dia" defaultValue={diaInput(p.fecha)} disabled={!editable} /></div>
                   <div><label htmlFor={`hora-${p.id}`}>Hora</label><input id={`hora-${p.id}`} type="time" name="hora" defaultValue={horaInput(p.fecha)} disabled={!editable} /></div>
-                  {editable && <button className="btn sec">Guardar cambios</button>}
+                  {editable && <BotonEnviar className="btn sec" enviando="Guardando…">Guardar cambios</BotonEnviar>}
                 </div>
               </form>
 
               <div style={{ display: 'flex', gap: 8, marginTop: 12, flexWrap: 'wrap' }}>
                 {(p.estado === 'borrador' || p.estado === 'error') && (
-                  <form action={cambiarEstado}><input type="hidden" name="id" value={p.id} /><input type="hidden" name="a" value="aprobada" /><button className="btn">Aprobar para publicar</button></form>
+                  <form action={cambiarEstado}><input type="hidden" name="id" value={p.id} /><input type="hidden" name="a" value="aprobada" /><BotonEnviar enviando="Aprobando…">Aprobar para publicar</BotonEnviar></form>
                 )}
                 {p.estado === 'aprobada' && (
                   <>
                     <form action={cambiarEstado}><input type="hidden" name="id" value={p.id} /><input type="hidden" name="a" value="borrador" /><button className="btn sec">Volver a revisar</button></form>
-                    {instagramConfigurado() && <form action={publicarAhora}><input type="hidden" name="id" value={p.id} /><button className="btn sec">Publicar ahora</button></form>}
+                    {instagramConfigurado() && <form action={publicarAhora}><input type="hidden" name="id" value={p.id} /><BotonEnviar className="btn sec" enviando="Publicando… (puede tardar 1 o 2 minutos)">Publicar ahora</BotonEnviar></form>}
                   </>
                 )}
                 {p.estado === 'publicando' && instagramConfigurado() && (
-                  <form action={publicarAhora}><input type="hidden" name="id" value={p.id} /><button className="btn sec">Revisar si ya terminó</button></form>
+                  <form action={publicarAhora}><input type="hidden" name="id" value={p.id} /><BotonEnviar className="btn sec" enviando="Revisando…">Revisar si ya terminó</BotonEnviar></form>
                 )}
               </div>
             </div>
