@@ -1,10 +1,13 @@
-// Publicación en Instagram con la "Instagram API with Instagram Login" (cuenta profesional, sin página de Facebook).
-// Variables: IG_ACCESS_TOKEN (token de larga duración) y, opcional, IG_USER_ID e IG_API_VERSION.
+// Publicación en Instagram. Acepta los dos tipos de token de Meta:
+// - Instagram Login (empieza con "IG"): va a graph.instagram.com y se renueva solo.
+// - Facebook Login / token de usuario del sistema (empieza con "EAA"): va a graph.facebook.com y no vence.
+// Variables: IG_ACCESS_TOKEN y, opcional, IG_USER_ID (ID de la cuenta de Instagram) e IG_API_VERSION.
 // Solo se publica lo que un admin aprobó en /admin/redes.
 import { sbAdmin } from '@/lib/supabase/server'
 
 const VERSION = () => process.env.IG_API_VERSION ?? 'v24.0'
-const BASE = 'https://graph.instagram.com'
+const esFacebook = () => (process.env.IG_ACCESS_TOKEN ?? '').startsWith('EAA')
+const BASE = () => (esFacebook() ? 'https://graph.facebook.com' : 'https://graph.instagram.com')
 
 export type Publicacion = {
   id: string
@@ -32,7 +35,7 @@ async function guardarAjuste(clave: string, valor: string) {
 
 // El token renovado queda guardado en la base; si no hay, se usa el de Vercel.
 async function token() {
-  const t = (await ajuste('ig_token'))?.valor ?? process.env.IG_ACCESS_TOKEN
+  const t = esFacebook() ? process.env.IG_ACCESS_TOKEN : (await ajuste('ig_token'))?.valor ?? process.env.IG_ACCESS_TOKEN
   if (!t) throw new Error('Falta IG_ACCESS_TOKEN en Vercel')
   return t
 }
@@ -42,7 +45,7 @@ export const instagramConfigurado = () => Boolean(process.env.IG_ACCESS_TOKEN)
 async function ig(ruta: string, opciones: { metodo?: 'GET' | 'POST'; params?: Record<string, string> } = {}) {
   const t = await token()
   const metodo = opciones.metodo ?? 'GET'
-  const url = new URL(`${BASE}/${VERSION()}/${ruta}`)
+  const url = new URL(`${BASE()}/${VERSION()}/${ruta}`)
   let body: URLSearchParams | undefined
   if (metodo === 'GET') for (const [k, v] of Object.entries(opciones.params ?? {})) url.searchParams.set(k, v)
   else body = new URLSearchParams(opciones.params ?? {})
@@ -54,16 +57,33 @@ async function ig(ruta: string, opciones: { metodo?: 'GET' | 'POST'; params?: Re
 
 // Cuenta conectada: sirve para probar el token desde el admin.
 export async function cuenta(): Promise<{ id: string; username: string }> {
-  const j = await ig('me', { params: { fields: 'user_id,username' } })
-  return { id: process.env.IG_USER_ID ?? j.user_id ?? j.id, username: j.username }
+  if (!esFacebook()) {
+    const j = await ig('me', { params: { fields: 'user_id,username' } })
+    return { id: process.env.IG_USER_ID ?? j.user_id ?? j.id, username: j.username }
+  }
+  // Con token de Facebook: el ID sale de IG_USER_ID o de la página vinculada a la cuenta de Instagram.
+  let id = process.env.IG_USER_ID
+  if (!id) {
+    const intentos = [
+      () => ig('me/accounts', { params: { fields: 'instagram_business_account' } }).then((j) => j.data?.find((p: any) => p.instagram_business_account)?.instagram_business_account?.id),
+      () => ig('me', { params: { fields: 'instagram_business_account' } }).then((j) => j.instagram_business_account?.id),
+    ]
+    for (const intento of intentos) {
+      id = await intento().catch(() => undefined)
+      if (id) break
+    }
+  }
+  if (!id) throw new Error('No encontré la cuenta de Instagram con este token. Cargá IG_USER_ID en Vercel con el ID numérico de la cuenta (lo muestra Meta al lado de la cuenta, empieza con 178).')
+  const j = await ig(id, { params: { fields: 'username' } })
+  return { id, username: j.username }
 }
 
 // Los tokens de larga duración vencen a los 60 días: se renuevan cada 20.
 export async function renovarToken() {
-  if (!instagramConfigurado()) return false
+  if (!instagramConfigurado() || esFacebook()) return false
   const ultimo = await ajuste('ig_token')
   if (ultimo && Date.now() - new Date(ultimo.updated_at).getTime() < 20 * 86400000) return false
-  const r = await fetch(`${BASE}/refresh_access_token?grant_type=ig_refresh_token&access_token=${encodeURIComponent(await token())}`, { cache: 'no-store' })
+  const r = await fetch(`${BASE()}/refresh_access_token?grant_type=ig_refresh_token&access_token=${encodeURIComponent(await token())}`, { cache: 'no-store' })
   const j = await r.json().catch(() => ({}))
   if (!j.access_token) return false
   await guardarAjuste('ig_token', j.access_token)
