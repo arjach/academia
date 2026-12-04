@@ -85,6 +85,7 @@ export default async function Admin() {
   return (
     <main>
       <h1>Administración</h1>
+      <p><a className="btn sec" href="/admin/redes">Publicaciones de Instagram</a></p>
       <div className="grid">
         <div className="card"><p>Ingresos aprobados</p><p className="precio">{pesos(ingresos)}</p></div>
         <div className="card"><p>Embudo</p><p><b>{diagnosticos ?? 0}</b> diagnósticos → <b>{compradores}</b> compraron → <b>{enPrograma}</b> en el programa</p></div>

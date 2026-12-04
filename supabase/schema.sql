@@ -166,8 +166,8 @@ from (values
 ) as t(u, n, o);
 
 insert into productos (id, nombre, descripcion, tipo, unidades, precio_ars, precio_usd, orden) values
-  ('simulacros', 'Pack de trabajos prácticos', 'Tres trabajos prácticos de ingreso resueltos, con clave y criterios de puntaje.', 'simulacros', '{SIM}', 9900, 6, 30),
-  ('correccion', 'Corrección de un trabajo práctico', 'Subís tu trabajo práctico y una profe te devuelve por escrito dónde fallaste y qué repasar.', 'correccion', '{}', 16500, 10, 40),
+  ('simulacros', 'Pack de trabajos prácticos', 'Tres trabajos prácticos de ingreso resueltos, con clave y criterios de puntaje.', 'simulacros', '{SIM}', 6600, 4, 30),
+  ('correccion', 'Corrección de un trabajo práctico', 'Subís tu trabajo práctico y una profe te devuelve por escrito dónde fallaste y qué repasar.', 'correccion', '{}', 8300, 5, 40),
   ('programa', 'Programa completo de ingreso (10 semanas)', 'Todo el material, plan, corrección semanal, clase grupal en vivo y trabajos prácticos. Lo que ya pagaste se descuenta.', 'programa',
    '{M1,M2,M3,M4,M5,M6,M7,M8,F1,F2,F3,F4,F5,F6,F7,F8,SIM}', 82300, 50, 1);
 

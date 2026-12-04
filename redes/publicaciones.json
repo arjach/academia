@@ -1,0 +1,53 @@
+[
+  {
+    "id": "R01", "tipo": "reel", "fecha": "2026-12-07T18:00:00-03:00",
+    "titulo": "Presentación: qué es Academia Parábola",
+    "caption": "Somos Academia Parábola: matemática y física para el ingreso a la universidad, con profes que corrigen tu trabajo de verdad.\n\nEmpezá por el diagnóstico gratis de 15 minutos y estudiá solo lo que te falta. Link en la bio.\n\n#ingresouniversitario #bahiablanca #matematica #fisica #UNS #UTN"
+  },
+  {
+    "id": "C02", "tipo": "carrusel", "slides": 6, "fecha": "2026-12-09T18:00:00-03:00",
+    "titulo": "¿Llegás bien al ingreso? 5 preguntas",
+    "caption": "5 preguntas que aparecen en todos los ingresos. Contá cuántas sacaste en los comentarios (sin calculadora 👀).\n\nSi querés saber exactamente qué te falta, el diagnóstico completo es gratis: link en la bio.\n\n#ingresouniversitario #bahiablanca #matematica #fisica",
+    "primer_comentario": "Respuestas: 2B · 3B · 4A · 5C · 6B. ¿Cuántas sacaste?"
+  },
+  {
+    "id": "R03", "tipo": "reel", "fecha": "2026-12-11T18:00:00-03:00",
+    "titulo": "El error más común: −3² no es 9",
+    "caption": "¿Te pasó? Es uno de los errores que más puntos cuesta en el ingreso, y casi nunca es por no saber: es por apuro.\n\nEs el día 1 de nuestro curso gratis por mail. Anotate desde la bio.\n\n#ingresouniversitario #matematica #bahiablanca"
+  },
+  {
+    "id": "R04", "tipo": "reel", "fecha": "2026-12-14T18:00:00-03:00",
+    "titulo": "¿Se cae o se queda? Plano inclinado",
+    "caption": "¿En qué ángulo el bloque empieza a caer?\n\nEn nuestro material, los ejercicios vienen con dibujos que se mueven: cambiás el ángulo y el rozamiento y mirás qué pasa antes de hacer una sola cuenta. Probalo gratis en el temario (link en la bio).\n\n#fisica #ingresouniversitario #bahiablanca"
+  },
+  {
+    "id": "C05", "tipo": "carrusel", "slides": 9, "fecha": "2026-12-16T18:00:00-03:00",
+    "titulo": "7 errores que hacen desaprobar el ingreso",
+    "caption": "Guardalo para repasar antes del examen. ¿Cuál te pasó?\n\nSi querés uno por día con un ejercicio para probarte, anotate al curso gratis (link en la bio).\n\n#ingresouniversitario #matematica #fisica #bahiablanca"
+  },
+  {
+    "id": "R06", "tipo": "reel", "fecha": "2026-12-19T18:00:00-03:00",
+    "titulo": "Desafío: cálculo mental del ingreso",
+    "caption": "Desafío: jugá un minuto de cálculo mental del ingreso y dejá tu récord en los comentarios 👇\n\nEl juego está gratis en la página: link en la bio.\n\n#ingresouniversitario #matematica #desafio"
+  },
+  {
+    "id": "C08", "tipo": "carrusel", "slides": 6, "fecha": "2026-12-23T18:00:00-03:00",
+    "titulo": "Qué entra en el ingreso de la UNS y de la UTN",
+    "caption": "Leímos los cuadernillos oficiales para que no estudies de más. Guardalo y compartilo con quien rinda con vos.\n\n#UNS #UTN #ingresouniversitario #bahiablanca"
+  },
+  {
+    "id": "R09", "tipo": "reel", "fecha": "2026-12-26T18:00:00-03:00",
+    "titulo": "(a + b)² en un dibujo",
+    "caption": "El 2ab no sale de una regla para memorizar: sale de dibujar el cuadrado. Así explicamos en la academia.\n\nMás errores como este, uno por día, en el curso gratis (link en la bio).\n\n#matematica #ingresouniversitario"
+  },
+  {
+    "id": "C11", "tipo": "carrusel", "slides": 5, "fecha": "2026-12-30T18:00:00-03:00",
+    "titulo": "Plan de verano de 6 semanas",
+    "caption": "No hace falta encerrarse todo enero. Con 45 minutos bien usados por día llegás. Guardalo.\n\nTu plan exacto lo arma el diagnóstico gratis: link en la bio.\n\n#ingresouniversitario #estudiar #bahiablanca"
+  },
+  {
+    "id": "R12", "tipo": "reel", "fecha": "2027-01-02T18:00:00-03:00",
+    "titulo": "Desafío: embocá la pelota (tiro oblicuo)",
+    "caption": "Física del ingreso hecha juego: elegís velocidad y ángulo y la tenés que meter en el aro. ¿Cuál es tu mejor racha? Link en la bio.\n\n#fisica #ingresouniversitario #desafio"
+  }
+]

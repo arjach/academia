@@ -3,7 +3,7 @@
 -- ——— Consultas con foto ———
 -- Cada alumno registrado tiene 1 consulta de regalo. Los packs suman 5. El programa completo da 10 por semana.
 insert into productos (id, nombre, descripcion, tipo, unidades, precio_ars, precio_usd, orden)
-values ('consultas-5', 'Pack de 5 consultas con foto', 'Sacale una foto al ejercicio donde te trabaste y una profe te responde por escrito o por audio en menos de 24 horas.', 'consultas', '{}', 6600, 4, 38)
+values ('consultas-5', 'Pack de 5 consultas con foto', 'Sacale una foto al ejercicio donde te trabaste y una profe te responde por escrito o por audio en menos de 24 horas.', 'consultas', '{}', 5000, 3, 38)
 on conflict (id) do nothing;
 
 create table if not exists consultas (

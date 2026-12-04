@@ -35,4 +35,4 @@ export async function middleware(req: NextRequest) {
   return res
 }
 
-export const config = { matcher: ['/((?!_next|api/webhooks|favicon.ico|.*\\.(?:png|jpg|svg)$).*)'] }
+export const config = { matcher: ['/((?!_next|api/webhooks|favicon.ico|.*\\.(?:png|jpg|svg|mp4)$).*)'] }

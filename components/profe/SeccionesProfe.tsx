@@ -71,7 +71,7 @@ export async function GruposProfe({ userId, esAdmin }: { userId: string; esAdmin
           <div><label htmlFor="g-i">Empieza</label><input id="g-i" name="inicio" type="date" /></div>
           <div><label htmlFor="g-f">Termina</label><input id="g-f" name="fin" type="date" /></div>
           <div><label htmlFor="g-c">Cupo</label><input id="g-c" name="cupo" type="number" min={1} max={60} placeholder="6 (maratón: 25)" /></div>
-          <div><label htmlFor="g-p">Precio por alumno (USD)</label><input id="g-p" name="precio_usd" required inputMode="decimal" placeholder="25" /></div>
+          <div><label htmlFor="g-p">Precio por alumno (USD)</label><input id="g-p" name="precio_usd" required inputMode="decimal" placeholder="15" /></div>
         </div>
         <label htmlFor="g-d">Qué incluye</label>
         <textarea id="g-d" name="descripcion" rows={2} placeholder="8 clases de una hora. Repasamos funciones, logaritmos y trigonometría con ejercicios de examen." />
