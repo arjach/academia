@@ -233,3 +233,62 @@ export function C11() {
   ]
   return slides[i]
 }
+
+// ---------- P01 · Quiénes somos (para fijar en el perfil) ----------
+const PASOS = [
+  ['Diagnóstico gratis', '15 minutos para saber qué temas ya tenés y cuáles te faltan.'],
+  ['Tu plan', 'Solo las unidades que te faltan, ordenadas hasta la fecha de tu examen.'],
+  ['Práctica', 'Ejercicios que se corrigen al instante y dibujos que se mueven.'],
+  ['Una profe', 'Corrige tus trabajos prácticos y responde tus consultas.'],
+]
+
+export function P01() {
+  const i = useCurrentFrame()
+  const total = 6
+  const slides = [
+    <Slide key={0} n={1} total={total}>
+      <Portada titulo={<>Te preparamos para el ingreso a la <Resaltado>UNS</Resaltado> y la <Resaltado>UTN</Resaltado></>} sub="Matemática y física para el ingreso a la universidad. Desde Bahía Blanca, online y presencial." />
+    </Slide>,
+    <Slide key={1} n={2} total={total}>
+      <H1>Qué preparamos</H1>
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 34 }}>
+        {[['Matemática', 'Ingreso a la UNS y a la UTN Bahía Blanca'], ['Física', 'Ingreso a las carreras de la UNS que la piden'], ['Previas de Matemática', 'Repaso para las mesas de 4.º a 6.º año']].map(([t, s]) => (
+          <div key={t} style={{ background: '#fff', border: `4px solid ${C.cuadricula}`, borderRadius: 28, padding: '30px 36px' }}>
+            <div style={{ fontFamily: F.titulo, fontWeight: 800, fontSize: 64, color: C.pizarron }}>{t}</div>
+            <div style={{ fontSize: 44, marginTop: 6 }}>{s}</div>
+          </div>
+        ))}
+      </div>
+    </Slide>,
+    <Slide key={2} n={3} total={total}>
+      <H1>Cómo funciona</H1>
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 26 }}>
+        {PASOS.map(([t, s], k) => (
+          <div key={t} style={{ display: 'flex', gap: 28, alignItems: 'flex-start' }}>
+            <span style={{ flexShrink: 0, width: 84, height: 84, borderRadius: 999, background: k === 0 ? C.vertice : C.pizarron, color: k === 0 ? C.tinta : '#fff', fontFamily: F.titulo, fontWeight: 800, fontSize: 48, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>{k + 1}</span>
+            <div>
+              <div style={{ fontFamily: F.titulo, fontWeight: 800, fontSize: 54, color: C.verde }}>{t}</div>
+              <div style={{ fontSize: 40, lineHeight: 1.25 }}>{s}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </Slide>,
+    <Slide key={3} n={4} total={total}>
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 40 }}>
+        <H1 size={100}>Profesoras de Bahía Blanca</H1>
+        <P size={52}>No es una app que te deja solo: cada trabajo práctico lo corrige una profe, por escrito y por audio.</P>
+        <P size={46}>Clases online y presenciales en Washington 990.</P>
+      </div>
+    </Slide>,
+    <Slide key={4} n={5} total={total}>
+      <H1>Empezá gratis</H1>
+      <Lista items={['Diagnóstico de 15 minutos', 'Curso de 7 días por mail', 'Juegos de cálculo y de física', 'Clase abierta en vivo']} />
+      <P size={46}>Y cuando quieras seguir, pagás solo las unidades que te faltan: <b>desde $5.000 cada una</b>.</P>
+    </Slide>,
+    <Slide key={5} n={6} total={total}>
+      <Portada titulo={<>Hacé el diagnóstico gratis</>} sub="Link en la bio. ¿Dudas? Escribinos por WhatsApp al 291 642-6370." />
+    </Slide>,
+  ]
+  return slides[i]
+}

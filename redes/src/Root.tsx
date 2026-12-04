@@ -6,7 +6,8 @@ import { R04, R04_DURACION } from './piezas/R04'
 import { R06, R06_DURACION } from './piezas/R06'
 import { R09, R09_DURACION } from './piezas/R09'
 import { R12, R12_DURACION } from './piezas/R12'
-import { C02, C05, C08, C11 } from './piezas/Carruseles'
+import { C02, C05, C08, C11, P01 } from './piezas/Carruseles'
+import { Avatar, Destacada, NOMBRES_DESTACADAS, Portada, IDS_PORTADAS } from './piezas/Perfil'
 import { AD_A, AD_A_DURACION, AD_B, AD_B_DURACION } from './piezas/Anuncios'
 
 const reels = [
@@ -23,6 +24,7 @@ const carruseles = [
   ['C05', C05, 9],
   ['C08', C08, 6],
   ['C11', C11, 5],
+  ['P01', P01, 6],
 ] as const
 
 export function Root() {
@@ -34,6 +36,10 @@ export function Root() {
       {carruseles.map(([id, comp, n]) => (
         <Composition key={id} id={id} component={comp} durationInFrames={n} fps={FPS} {...POST} />
       ))}
+      {/* Perfil: foto, destacadas y portadas de reels */}
+      <Composition id="Avatar" component={Avatar} durationInFrames={1} fps={FPS} width={1080} height={1080} />
+      <Composition id="Destacadas" component={Destacada} durationInFrames={NOMBRES_DESTACADAS.length} fps={FPS} {...REEL} />
+      <Composition id="Portadas" component={Portada} durationInFrames={IDS_PORTADAS.length} fps={FPS} {...REEL} />
       {/* Anuncios: vertical para reels e historias, 4:5 para el feed */}
       <Composition id="AD-A" component={AD_A} durationInFrames={AD_A_DURACION} fps={FPS} {...REEL} />
       <Composition id="AD-A-feed" component={AD_A} durationInFrames={AD_A_DURACION} fps={FPS} {...POST} />

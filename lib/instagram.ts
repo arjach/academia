@@ -17,6 +17,7 @@ export type Publicacion = {
   caption: string
   primer_comentario: string | null
   medios: string[]
+  portada: string | null
   estado: 'borrador' | 'aprobada' | 'publicando' | 'publicada' | 'error'
   contenedor_id: string | null
   ig_media_id: string | null
@@ -98,7 +99,7 @@ async function actualizar(id: string, cambios: Partial<Publicacion> & { publicad
 
 async function crearContenedor(p: Publicacion, igId: string) {
   if (p.tipo === 'reel') {
-    const j = await ig(`${igId}/media`, { metodo: 'POST', params: { media_type: 'REELS', video_url: absoluta(p.medios[0]), caption: p.caption, share_to_feed: 'true' } })
+    const j = await ig(`${igId}/media`, { metodo: 'POST', params: { media_type: 'REELS', video_url: absoluta(p.medios[0]), caption: p.caption, share_to_feed: 'true', ...(p.portada ? { cover_url: absoluta(p.portada) } : {}) } })
     return j.id as string
   }
   const hijos: string[] = []
