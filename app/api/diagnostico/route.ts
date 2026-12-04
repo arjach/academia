@@ -9,8 +9,12 @@ export async function POST(req: Request) {
     user_id: user?.id ?? null,
     email: String(body.email ?? '').slice(0, 200) || user?.email || null,
     whatsapp: String(body.whatsapp ?? '').slice(0, 40) || null,
-    respuestas: { ...body.respuestas, _segundos: Number(body.segundos) || null },
+    respuestas: { ...body.respuestas, _segundos: Number(body.segundos) || null, _universidad: body.universidad ?? null, _solo_matematica: !!body.solo_matematica },
     resultado: body.resultado,
   })
+  // Si está logueado, guardamos dónde rinde para armarle el plan.
+  if (user && ['UNS', 'UTN'].includes(body.universidad)) {
+    await sbAdmin().from('profiles').update({ universidad: body.universidad, solo_matematica: !!body.solo_matematica }).eq('id', user.id)
+  }
   return NextResponse.json({ ok: true })
 }

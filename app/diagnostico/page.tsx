@@ -1,10 +1,11 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
-import preguntas from '@/content/diagnostico.json'
+import todas from '@/content/diagnostico.json'
 import { UNIDADES } from '@/lib/unidades'
 import PlanTabla from '@/components/PlanTabla'
-import { armarPlan } from '@/lib/plan'
+import { armarPlan, ORDEN } from '@/lib/plan'
+import { unidadesDelIngreso, type Universidad } from '@/lib/ingresos'
 
 type Resultado = Record<string, { bien: number; total: number }>
 
@@ -15,6 +16,13 @@ export default function Diagnostico() {
   const [inicio] = useState(() => Date.now())
   const [seg, setSeg] = useState(0)
   const [semanas, setSemanas] = useState(8)
+  const [univ, setUniv] = useState<Universidad | ''>('')
+  const [fisica, setFisica] = useState<'si' | 'no'>('si')
+  // Solo las preguntas de las unidades que entran en su examen.
+  const preguntas = useMemo(() => {
+    const unidades = unidadesDelIngreso(univ || null, fisica === 'no', ORDEN)
+    return todas.filter((p) => unidades.includes(p.unidad))
+  }, [univ, fisica])
   useEffect(() => {
     if (res) return
     const t = setInterval(() => setSeg(Math.floor((Date.now() - inicio) / 1000)), 1000)
@@ -32,7 +40,7 @@ export default function Diagnostico() {
     }
     setRes(r)
     window.scrollTo(0, 0)
-    await fetch('/api/diagnostico', { method: 'POST', body: JSON.stringify({ respuestas: resp, resultado: r, segundos: seg, ...contacto }) })
+    await fetch('/api/diagnostico', { method: 'POST', body: JSON.stringify({ respuestas: resp, resultado: r, segundos: seg, universidad: univ || null, solo_matematica: fisica === 'no', ...contacto }) })
   }
 
   if (res) {
@@ -63,13 +71,14 @@ export default function Diagnostico() {
           </>
         )}
         <h2>Tu plan de estudio</h2>
+        {univ && <p>Incluye solo lo que entra en el ingreso de la {univ}.</p>}
         <p>
           ¿Cuántas semanas te faltan para el examen?{' '}
           <select value={semanas} onChange={(e) => setSemanas(Number(e.target.value))} style={{ width: 'auto' }}>
             {[2, 3, 4, 5, 6, 8, 10, 12, 16].map((n) => <option key={n} value={n}>{n}</option>)}
           </select>
         </p>
-        <PlanTabla plan={armarPlan(res, semanas)} />
+        <PlanTabla plan={armarPlan(res, semanas, fisica === 'no', univ || null)} />
         {flojas.length > 0 ? (
           <div className="card destacado">
             <h2>Te conviene repasar</h2>
@@ -86,7 +95,25 @@ export default function Diagnostico() {
   return (
     <main>
       <h1>Test diagnóstico</h1>
-      <p>{preguntas.length} preguntas de matemática y física, unos 15 minutos. Tené a mano papel y lápiz, sin calculadora. Si no sabés una, dejala en blanco: así el resultado es más útil.</p>
+      <div className="card diag-previo">
+        <fieldset>
+          <legend>¿Dónde vas a rendir el ingreso?</legend>
+          <div className="diag-opciones">
+            {([['UNS', 'UNS'], ['UTN', 'UTN Bahía Blanca'], ['', 'Todavía no sé']] as const).map(([v, t]) => (
+              <label key={t} className="opcion"><input type="radio" name="univ" checked={univ === v} onChange={() => { setUniv(v); setResp({}) }} />{t}</label>
+            ))}
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>¿Tu carrera tiene física en el ingreso?</legend>
+          <div className="diag-opciones">
+            <label className="opcion"><input type="radio" name="fisica" checked={fisica === 'si'} onChange={() => { setFisica('si'); setResp({}) }} />Sí</label>
+            <label className="opcion"><input type="radio" name="fisica" checked={fisica === 'no'} onChange={() => { setFisica('no'); setResp({}) }} />No, solo matemática</label>
+          </div>
+        </fieldset>
+        <p className="nota">Así te preguntamos solo lo que entra en tu examen.</p>
+      </div>
+      <p>{preguntas.length} preguntas de {fisica === 'no' ? 'matemática' : 'matemática y física'}, unos {Math.max(8, Math.round(preguntas.length * 0.6))} minutos. Tené a mano papel y lápiz, sin calculadora. Si no sabés una, dejala en blanco: así el resultado es más útil.</p>
       <div className="progreso" role="status">
         <span>{Object.keys(resp).length} de {preguntas.length}</span>
         <div className="barra" aria-hidden="true"><span style={{ width: `${(Object.keys(resp).length / preguntas.length) * 100}%` }} /></div>

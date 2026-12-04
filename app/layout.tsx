@@ -47,7 +47,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <footer className="pie">
           <div className="pie-in">
             <p className="pie-marca">{MARCA.nombre}</p>
-            <p>{MARCA.bajada}. Desde Bahía Blanca, para estudiar desde donde estés.</p>
+            <p>Matemática y física para el ingreso a la universidad. Desde Bahía Blanca, para estudiar desde donde estés.</p>
             {wa && <p><a href={wa}>Escribinos por WhatsApp</a></p>}
             <nav className="pie-links" aria-label="Más">
               <Link href="/curso-gratis">Curso gratis</Link>

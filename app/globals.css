@@ -434,3 +434,6 @@ label.check input { width: auto; margin: 0; }
 .ingreso-box summary { cursor: pointer; font-weight: 700; color: var(--verde-oscuro); }
 .material blockquote { margin: 8px 0 14px; padding: 8px 14px; border-left: 4px solid var(--vertice); background: var(--vertice-claro); border-radius: 0 10px 10px 0; color: var(--tinta); }
 .material blockquote p { margin: 0; }
+.diag-previo fieldset { margin-bottom: 12px; }
+.diag-opciones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.diag-opciones .opcion { margin: 0; }

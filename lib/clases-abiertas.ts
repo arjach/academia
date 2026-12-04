@@ -5,6 +5,7 @@ import { soloHora } from './fecha'
 export type ClaseAbierta = { id: string; titulo: string; descripcion: string | null; inicio: string; duracion_min: number; link: string | null; grabacion: string | null; profe_id: string }
 
 export async function proximaClaseAbierta(): Promise<ClaseAbierta | null> {
+  if (!process.env.SUPABASE_SERVICE_ROLE_KEY) return null
   const desde = new Date(Date.now() - 90 * 60e3).toISOString()
   const { data } = await sbAdmin().from('clases_abiertas').select('*').gt('inicio', desde).order('inicio').limit(1).maybeSingle()
   return data

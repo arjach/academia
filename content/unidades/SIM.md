@@ -66,7 +66,7 @@ Duración: 2 horas. Calculadora científica permitida solo en los ejercicios 8 y
 
 ## Trabajo práctico de ingreso: Física
 
-Duración: 2 horas. Calculadora permitida. g = 10 m/s²; sen 37° ≈ 0,6 y cos 37° ≈ 0,8. Mismo criterio de corrección que los de matemática; en física, un resultado sin unidad pierde los 0,2 puntos del resultado.
+Duración: 2 horas. Calculadora permitida. g = 9,8 m/s²; sen 37° ≈ 0,6 y cos 37° ≈ 0,8. Mismo criterio de corrección que los de matemática; en física, un resultado sin unidad pierde los 0,2 puntos del resultado.
 
 ### Enunciados
 
@@ -85,11 +85,11 @@ Duración: 2 horas. Calculadora permitida. g = 10 m/s²; sen 37° ≈ 0,6 y cos 
 
 1. Velocidad de acercamiento: 36 + 18 = 54 km/h. t = 12/54 = 2/9 h ≈ **13,3 minutos**. Lugar: 36 · 2/9 = **8 km desde A**.
 2. Durante la reacción recorre 20 · 0,5 = 10 m; le quedan 40 m para frenar. 0 = 20² − 2 · a · 40, entonces **a = 5 m/s²** (de frenado).
-3. Sube v₀²/(2g) = 20 m sobre la terraza: **h\_máx = 45 m** desde el piso. Con origen en el piso: 25 + 20t − 5t² = 0, es decir t² − 4t − 5 = 0, **t = 5 s**. v = 20 − 10 · 5 = **−30 m/s** (30 m/s hacia abajo).
-4. 500 = 5t², entonces **t = 10 s**. Distancia horizontal: 100 · 10 = **1000 m**.
-5. Bloque de la mesa: T − 0,1 · 60 = 6a. Bloque colgante: 40 − T = 4a. Sumando: 34 = 10a, **a = 3,4 m/s²**. T = 40 − 4 · 3,4 = **26,4 N**.
-6. Al subir, el peso paralelo y el rozamiento apuntan hacia abajo del plano: a = g(sen 37° + 0,25 cos 37°) = 10(0,6 + 0,2) = **8 m/s²**. Distancia: 10²/(2 · 8) = **6,25 m**.
-7. Al pie: v = √(2 · 10 · 5) = **10 m/s**. En el piso, el rozamiento hace todo el trabajo: m g h = μ m g d, entonces d = h/μ = **10 m**.
-8. 3000 litros = 3000 kg. W = 3000 · 10 · 15 = 450.000 J. t = 300 s. **P = 1500 W**.
+3. Sube v₀²/(2g) = 400/19,6 ≈ 20,4 m sobre la terraza: **h\_máx ≈ 45,4 m** desde el piso. Con origen en el piso: 25 + 20t − 4,9t² = 0; la raíz positiva es **t ≈ 5,09 s**. v = 20 − 9,8 · 5,09 ≈ **−29,8 m/s** (29,8 m/s hacia abajo).
+4. 500 = 4,9t², entonces **t ≈ 10,1 s**. Distancia horizontal: 100 · 10,1 ≈ **1010 m**.
+5. Bloque de la mesa: T − 0,1 · 58,8 = 6a. Bloque colgante: 39,2 − T = 4a. Sumando: 33,32 = 10a, **a ≈ 3,33 m/s²**. T = 39,2 − 4 · 3,33 ≈ **25,9 N**.
+6. Al subir, el peso paralelo y el rozamiento apuntan hacia abajo del plano: a = g(sen 37° + 0,25 cos 37°) = 9,8(0,6 + 0,2) = **7,84 m/s²**. Distancia: 10²/(2 · 7,84) ≈ **6,38 m**.
+7. Al pie: v = √(2 · 9,8 · 5) ≈ **9,9 m/s**. En el piso, el rozamiento hace todo el trabajo: m g h = μ m g d, entonces d = h/μ = **10 m**.
+8. 3000 litros = 3000 kg. W = 3000 · 9,8 · 15 = 441.000 J. t = 300 s. **P = 1470 W**.
 9. p antes = 1500 · 20 + 1000 · 10 = 40.000 kg·m/s. v = 40.000/2500 = **16 m/s**. E\_c antes = 300.000 + 50.000 = 350.000 J; después = ½ · 2500 · 256 = 320.000 J. Se pierden **30.000 J**.
-10. En el punto más alto, con tensión nula, el peso aporta toda la fuerza centrípeta: m g = m v²/r, entonces v = √(g r) = √8 ≈ **2,83 m/s**.
+10. En el punto más alto, con tensión nula, el peso aporta toda la fuerza centrípeta: m g = m v²/r, entonces v = √(g r) = √7,84 = **2,8 m/s**.

@@ -6,6 +6,7 @@ export const MATERIAS: Record<string, string> = { matematica: 'Matemática', fis
 
 // Profes con nombre cargado (se muestran en el inicio y en cada unidad).
 export async function profesPublicas(): Promise<ProfePublica[]> {
+  if (!process.env.SUPABASE_SERVICE_ROLE_KEY) return []
   const { data } = await sbAdmin().from('profiles').select('id, nombre, foto_url, bio, materia').in('rol', ['profe', 'admin']).not('nombre', 'is', null)
   return (data ?? []).filter((p) => p.nombre && (p.foto_url || p.bio)) as ProfePublica[]
 }
