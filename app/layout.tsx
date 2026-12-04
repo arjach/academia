@@ -52,6 +52,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             <p>Matemática y física para el ingreso a la universidad. Desde Bahía Blanca, para estudiar desde donde estés.</p>
             {wa && <p><a href={wa}>Escribinos por WhatsApp</a></p>}
             <nav className="pie-links" aria-label="Más">
+              <Link href="/quienes-somos">Quiénes somos</Link>
               <Link href="/curso-gratis">Curso gratis</Link>
               <Link href="/clase-gratis">Clase abierta</Link>
               <Link href="/grupos-de-estudio">Grupos de estudio</Link>

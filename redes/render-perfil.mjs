@@ -15,13 +15,15 @@ const nombres = {
   Destacadas: ['que-es', 'diagnostico', 'precios', 'profes', 'contacto'],
   Portadas: ['R01', 'R03', 'R04', 'R06', 'R09', 'R12'],
 }
-for (const id of ['Avatar', 'Destacadas', 'Portadas', 'P01']) {
+const solo = process.argv.slice(2)
+for (const id of (solo.length ? solo : ['Avatar', 'Destacadas', 'Portadas', 'P01', 'QS'])) {
   const c = await selectComposition({ serveUrl, id, browserExecutable })
   for (let i = 0; i < c.durationInFrames; i++) {
     let out
     if (id === 'Avatar') out = path.join(perfil, 'foto-de-perfil.png')
     else if (id === 'Destacadas') out = path.join(perfil, `destacada-${nombres.Destacadas[i]}.png`)
     else if (id === 'Portadas') out = path.join(salida, `${nombres.Portadas[i]}-portada.jpg`)
+    else if (id === 'QS') out = path.join(perfil, `historia-quienes-somos-${i + 1}.jpg`)
     else out = path.join(salida, `P01-${i + 1}.jpg`)
     await renderStill({ composition: c, serveUrl, frame: i, output: out, ...(out.endsWith('.png') ? { imageFormat: 'png' } : { imageFormat: 'jpeg', jpegQuality: 92 }), browserExecutable })
     console.log('✓', out)

@@ -7,6 +7,7 @@ import { R06, R06_DURACION } from './piezas/R06'
 import { R09, R09_DURACION } from './piezas/R09'
 import { R12, R12_DURACION } from './piezas/R12'
 import { C02, C05, C08, C11, P01 } from './piezas/Carruseles'
+import { QS } from './piezas/Historias'
 import { Avatar, Destacada, NOMBRES_DESTACADAS, Portada, IDS_PORTADAS } from './piezas/Perfil'
 import { AD_A, AD_A_DURACION, AD_B, AD_B_DURACION } from './piezas/Anuncios'
 
@@ -40,6 +41,7 @@ export function Root() {
       <Composition id="Avatar" component={Avatar} durationInFrames={1} fps={FPS} width={1080} height={1080} />
       <Composition id="Destacadas" component={Destacada} durationInFrames={NOMBRES_DESTACADAS.length} fps={FPS} {...REEL} />
       <Composition id="Portadas" component={Portada} durationInFrames={IDS_PORTADAS.length} fps={FPS} {...REEL} />
+      <Composition id="QS" component={QS} durationInFrames={5} fps={FPS} {...REEL} />
       {/* Anuncios: vertical para reels e historias, 4:5 para el feed */}
       <Composition id="AD-A" component={AD_A} durationInFrames={AD_A_DURACION} fps={FPS} {...REEL} />
       <Composition id="AD-A-feed" component={AD_A} durationInFrames={AD_A_DURACION} fps={FPS} {...POST} />

@@ -443,3 +443,31 @@ label.check input { width: auto; margin: 0; }
 .wa-flotante:hover { background: var(--verde-oscuro); color: #fff; }
 @media (max-width: 480px) { .wa-flotante { right: 12px; bottom: 12px; padding: 12px; } .wa-flotante span { display: none; } }
 @media print { .wa-flotante { display: none; } }
+
+/* Quiénes somos */
+.qs { max-width: 880px; }
+.qs-intro { padding: 12px 0 8px; }
+.qs-intro h1 { font-size: clamp(2.1rem, 5vw, 3.1rem); max-width: 16ch; }
+.qs-bajada { font-size: 1.2rem; line-height: 1.6; max-width: 62ch; }
+.qs-profes { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin: 28px 0 20px; }
+.qs-persona { display: flex; flex-direction: column; gap: 16px; background: #fff; border: 1px solid var(--linea); border-radius: 18px; padding: 24px; }
+.qs-persona h2 { margin: 0; font-size: 1.6rem; }
+.qs-persona p { margin: 0 0 8px; line-height: 1.55; }
+.qs-rol { font-family: var(--display); font-weight: 800; color: var(--pizarron); }
+.qs-vinculo { color: #6B4A08; background: var(--vertice-claro); display: inline-block; border-radius: 999px; padding: 2px 12px; font-size: .9rem; font-weight: 700; margin: 6px 0 12px !important; }
+.qs-retrato { width: 132px; height: 132px; border-radius: 50%; object-fit: cover; border: 4px solid var(--verde-claro); }
+.qs-retrato.chico { width: 96px; height: 96px; }
+.qs-iniciales { display: flex; align-items: center; justify-content: center; background: var(--pizarron); color: #FFF7EC; font: 800 2.6rem var(--display); letter-spacing: 1px; }
+.qs-retrato.chico.qs-iniciales { font-size: 1.9rem; }
+.qs-juampi { flex-direction: row; align-items: flex-start; background: var(--verde-claro); border-color: transparent; }
+.qs-porque, .qs-promesas { margin-top: 40px; }
+.qs-porque p { font-size: 1.12rem; line-height: 1.65; max-width: 64ch; }
+.qs-promesas ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.qs-promesas li { padding: 14px 18px 14px 46px; position: relative; background: #fff; border: 1px solid var(--linea); border-radius: 14px; line-height: 1.5; }
+.qs-promesas li::before { content: ''; position: absolute; left: 18px; top: 21px; width: 12px; height: 12px; border-radius: 50%; background: var(--vertice); }
+.qs-cierre { margin-top: 44px; padding: 28px; border-radius: 18px; background: var(--verde-oscuro); color: #FFF7EC; }
+.qs-cierre p { font: 800 1.35rem var(--display); margin: 0 0 16px; }
+.qs-botones { display: flex; flex-wrap: wrap; gap: 12px; }
+.qs-cierre .btn { background: var(--vertice); color: var(--tinta); }
+.qs-cierre .btn.sec { background: transparent; color: #FFF7EC; box-shadow: inset 0 0 0 1.5px #FFF7EC; }
+@media (max-width: 560px) { .qs-juampi { flex-direction: column; } }
