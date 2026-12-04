@@ -3,6 +3,7 @@ import { usuario, saldoAcumulado, precioPrograma } from '@/lib/supabase/server'
 import { pesos } from '@/lib/unidades'
 import { cotizacion, aPesos } from '@/lib/precios'
 import { buscarCupon, aplicaA, conDescuento, normalizar } from '@/lib/cupones'
+import { linkWhatsapp } from '@/lib/marca'
 
 type Producto = { id: string; nombre: string; descripcion: string; tipo: string; unidades: string[]; precio_ars: number; precio_usd: number | null }
 
@@ -49,6 +50,7 @@ export default async function Tienda({ searchParams }: { searchParams: Promise<{
   return (
     <main>
       <h1>Tienda</h1>
+      {linkWhatsapp() && <p>¿Dudas antes de comprar? <a href={linkWhatsapp('Hola, tengo una consulta antes de comprar en Academia Parábola.')} target="_blank" rel="noopener">Escribinos por WhatsApp</a> y te responde una profe.</p>}
       {q.pago === 'error' && <p className="card mal">El pago no se completó. Podés intentar de nuevo.</p>}
       {saldo > 0 && <p className="card">Tenés {pesos(saldo)} acumulados que se descuentan del programa completo.</p>}
       <form className="cupon-form" method="get">

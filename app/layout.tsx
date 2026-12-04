@@ -6,7 +6,8 @@ import 'katex/dist/katex.min.css'
 import './globals.css'
 import Link from 'next/link'
 import Logo from '@/components/Logo'
-import { MARCA } from '@/lib/marca'
+import { MARCA, linkWhatsapp } from '@/lib/marca'
+import BotonWhatsapp from '@/components/BotonWhatsapp'
 
 const titulo = `${MARCA.nombre} | Ingreso a la universidad`
 const descripcion = 'Diagnóstico gratis de matemática y física para el ingreso a la UNS y la UTN. Material completo y profesoras que corrigen tu trabajo.'
@@ -27,7 +28,7 @@ export const metadata = {
 }
 
 export default function Layout({ children }: { children: React.ReactNode }) {
-  const wa = MARCA.whatsapp && `https://wa.me/${MARCA.whatsapp}`
+  const wa = linkWhatsapp()
   return (
     <html lang="es">
       <body>
@@ -44,6 +45,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           </div>
         </header>
         {children}
+        <BotonWhatsapp />
         <footer className="pie">
           <div className="pie-in">
             <p className="pie-marca">{MARCA.nombre}</p>
