@@ -28,3 +28,9 @@ El token se renueva solo cada 20 días y queda guardado en `ajustes_privados`.
 
 Para sumar una pieza nueva: crear la composición, registrarla en `src/Root.tsx`, agregarla a `publicaciones.json`,
 renderizar e insertar la fila en `publicaciones_ig` (como en la migración 010).
+
+## Música
+
+`redes/musica/generar.py` sintetiza tres bases originales (estudio, energia, calido), sin derechos de terceros.
+Después de renderizar un reel, la música se agrega con `sh redes/musica/mezclar.sh R04 energia`
+(volver a renderizar el reel le saca la música: hay que mezclar de nuevo).
