@@ -7,6 +7,7 @@ import { R06, R06_DURACION } from './piezas/R06'
 import { R09, R09_DURACION } from './piezas/R09'
 import { R12, R12_DURACION } from './piezas/R12'
 import { C02, C05, C08, C11, P01 } from './piezas/Carruseles'
+import { CR1, CR2, CR3 } from './piezas/Cuaderno'
 import { QS } from './piezas/Historias'
 import { Avatar, Destacada, NOMBRES_DESTACADAS, Portada, IDS_PORTADAS } from './piezas/Perfil'
 import { AD_A, AD_A_DURACION, AD_B, AD_B_DURACION } from './piezas/Anuncios'
@@ -26,6 +27,9 @@ const carruseles = [
   ['C08', C08, 6],
   ['C11', C11, 5],
   ['P01', P01, 6],
+  ['CR1', CR1, 6],
+  ['CR2', CR2, 5],
+  ['CR3', CR3, 6],
 ] as const
 
 export function Root() {

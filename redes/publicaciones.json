@@ -15,6 +15,12 @@
     "caption": "Somos Academia Parábola: matemática y física para el ingreso a la universidad, con profes que corrigen tu trabajo de verdad.\n\nEmpezá por el diagnóstico gratis de 15 minutos y estudiá solo lo que te falta. Link en la bio.\n\n#ingresouniversitario #bahiablanca #matematica #fisica #UNS #UTN"
   },
   {
+    "id": "CR1",
+    "tipo": "carrusel",
+    "fecha": "2026-12-08T18:00:00-03:00",
+    "titulo": "Cuaderno de Romina: Ley de Ohm"
+  },
+  {
     "id": "C02",
     "tipo": "carrusel",
     "slides": 6,
@@ -29,6 +35,12 @@
     "fecha": "2026-12-11T18:00:00-03:00",
     "titulo": "El error más común: −3² no es 9",
     "caption": "¿Te pasó? Es uno de los errores que más puntos cuesta en el ingreso, y casi nunca es por no saber: es por apuro.\n\nEs el día 1 de nuestro curso gratis por mail. Anotate desde la bio.\n\n#ingresouniversitario #matematica #bahiablanca"
+  },
+  {
+    "id": "CR2",
+    "tipo": "carrusel",
+    "fecha": "2026-12-12T18:00:00-03:00",
+    "titulo": "Cuaderno de Romina: tu casa está en paralelo"
   },
   {
     "id": "R04",
@@ -51,6 +63,12 @@
     "fecha": "2026-12-19T18:00:00-03:00",
     "titulo": "Desafío: cálculo mental del ingreso",
     "caption": "Desafío: jugá un minuto de cálculo mental del ingreso y dejá tu récord en los comentarios 👇\n\nEl juego está gratis en la página: link en la bio.\n\n#ingresouniversitario #matematica #desafio"
+  },
+  {
+    "id": "CR3",
+    "tipo": "carrusel",
+    "fecha": "2026-12-21T18:00:00-03:00",
+    "titulo": "Cuaderno de Romina: térmica, fusible y disyuntor"
   },
   {
     "id": "C08",
