@@ -24,6 +24,7 @@ for (const id of (solo.length ? solo : ['Avatar', 'Destacadas', 'Portadas', 'P01
     else if (id === 'Destacadas') out = path.join(perfil, `destacada-${nombres.Destacadas[i]}.png`)
     else if (id === 'Portadas') out = path.join(salida, `${nombres.Portadas[i]}-portada.jpg`)
     else if (id === 'QS') out = path.join(perfil, `historia-quienes-somos-${i + 1}.jpg`)
+    else if (id.startsWith('Lienzo')) { mkdirSync(path.join(dir, 'lienzos'), { recursive: true }); out = path.join(dir, 'lienzos', `${id.replace('Lienzo-', 'fondo-')}${i ? '-con-guias' : ''}.png`) }
     else out = path.join(salida, `${id}-${i + 1}.jpg`)
     await renderStill({ composition: c, serveUrl, frame: i, output: out, ...(out.endsWith('.png') ? { imageFormat: 'png' } : { imageFormat: 'jpeg', jpegQuality: 92 }), browserExecutable })
     console.log('✓', out)

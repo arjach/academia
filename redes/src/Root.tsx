@@ -8,6 +8,7 @@ import { R09, R09_DURACION } from './piezas/R09'
 import { R12, R12_DURACION } from './piezas/R12'
 import { C02, C05, C08, C11, P01 } from './piezas/Carruseles'
 import { CR1, CR2, CR3 } from './piezas/Cuaderno'
+import { Lienzo } from './piezas/Lienzos'
 import { QS } from './piezas/Historias'
 import { Avatar, Destacada, NOMBRES_DESTACADAS, Portada, IDS_PORTADAS } from './piezas/Perfil'
 import { AD_A, AD_A_DURACION, AD_B, AD_B_DURACION } from './piezas/Anuncios'
@@ -43,6 +44,8 @@ export function Root() {
       ))}
       {/* Perfil: foto, destacadas y portadas de reels */}
       <Composition id="Avatar" component={Avatar} durationInFrames={1} fps={FPS} width={1080} height={1080} />
+      <Composition id="Lienzo-reel" component={Lienzo} durationInFrames={2} fps={FPS} {...REEL} />
+      <Composition id="Lienzo-post" component={Lienzo} durationInFrames={2} fps={FPS} {...POST} />
       <Composition id="Destacadas" component={Destacada} durationInFrames={NOMBRES_DESTACADAS.length} fps={FPS} {...REEL} />
       <Composition id="Portadas" component={Portada} durationInFrames={IDS_PORTADAS.length} fps={FPS} {...REEL} />
       <Composition id="QS" component={QS} durationInFrames={5} fps={FPS} {...REEL} />
